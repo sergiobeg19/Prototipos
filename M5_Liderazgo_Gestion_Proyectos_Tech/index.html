@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CIBERCOMANDO M5 · Director de Proyecto en 6 Meses | FET</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Canvas para confeti festivo en cierre -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- ======================================================================
+       BARRA SUPERIOR HUD INSTITUCIONAL FET
+       ====================================================================== -->
+  <header class="fet-topbar no-print" role="banner">
+    <div class="topbar-brand">
+      <img src="assets/logo_fet.png" alt="Logo FET Neiva" class="fet-logo" />
+      <div class="brand-copy">
+        <span class="brand-kicker">Módulo 5 · Liderazgo y Proyectos Tech · FET</span>
+        <h1 class="brand-title">CIBERCOMANDO M5</h1>
+      </div>
+    </div>
+
+    <div class="topbar-player-chip" id="hud-player-chip" title="Director de Proyecto en curso">
+      <span class="chip-dot"></span>
+      <span id="hud-player-name">Director(a) de Proyecto</span>
+      <span class="chip-mode" id="hud-mode-badge">Guiado</span>
+    </div>
+
+    <nav class="topbar-actions" aria-label="Controles del simulador">
+      <button type="button" class="btn-hud" id="btn-home" title="Volver al tablero inicial">
+        <span class="hud-ico">🏠</span><span class="hud-txt">Inicio</span>
+      </button>
+      <button type="button" class="btn-hud btn-hud-accent" id="btn-open-soc" title="Abrir Modo Desafío SOC 4 Clínicas">
+        <span class="hud-ico">🏥</span><span class="hud-txt">SOC 4 Clínicas</span>
+      </button>
+      <button type="button" class="btn-hud" id="btn-sound" aria-pressed="true" title="Activar o silenciar efectos de sonido">
+        <span class="hud-ico" id="sound-ico">🔊</span><span class="hud-txt">Sonido</span>
+      </button>
+      <button type="button" class="btn-hud" id="btn-fullscreen" title="Alternar pantalla completa">
+        <span class="hud-ico">⛶</span><span class="hud-txt">Pantalla</span>
+      </button>
+      <button type="button" class="btn-hud btn-hud-gold" id="btn-print-acta" title="Imprimir o guardar Acta Ejecutiva PDF">
+        <span class="hud-ico">🖨️</span><span class="hud-txt">Acta Ejecutiva</span>
+      </button>
+      <button type="button" class="btn-hud btn-hud-danger" id="btn-reset" title="Reiniciar partida actual">
+        <span class="hud-ico">↺</span><span class="hud-txt">Reiniciar</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- ======================================================================
+       TABLERO DE PROGRESO + HUD VIVO DE 6 KPIs (Visible durante la campaña)
+       ====================================================================== -->
+  <section class="campaign-hud no-print hidden" id="campaign-hud" aria-label="Tablero de indicadores en vivo">
+    <!-- Ruta de juego de mesa Mes 1 -> Mes 6 -->
+    <div class="board-track-wrap">
+      <div class="board-track-label">
+        <strong>RUTA DE CAMPAÑA</strong>
+        <span id="hud-campaign-subtitle">Asistente IA Mesa TI · $128,57 M COP</span>
+      </div>
+      <ol class="board-track" id="month-track" aria-label="Progreso de Mes 1 a Mes 6"></ol>
+    </div>
+
+    <!-- 6 KPIs Vivos -->
+    <div class="kpi-strip" id="kpi-strip">
+      <button type="button" class="kpi-card" id="kpi-spi-card" data-kpi="spi" title="Clic para ver cálculo EVM de SPI">
+        <div class="kpi-head">
+          <span class="kpi-label">SPI · Cronograma</span>
+          <span class="kpi-dot" id="kpi-spi-dot"></span>
+        </div>
+        <div class="kpi-val" id="kpi-spi-val">1.00</div>
+        <div class="kpi-sub" id="kpi-spi-sub">EV/PV · En meta</div>
+      </button>
+
+      <button type="button" class="kpi-card" id="kpi-cpi-card" data-kpi="cpi" title="Clic para ver cálculo EVM de CPI">
+        <div class="kpi-head">
+          <span class="kpi-label">CPI · Costo</span>
+          <span class="kpi-dot" id="kpi-cpi-dot"></span>
+        </div>
+        <div class="kpi-val" id="kpi-cpi-val">1.00</div>
+        <div class="kpi-sub" id="kpi-cpi-sub">EV/AC · En meta</div>
+      </button>
+
+      <button type="button" class="kpi-card" id="kpi-reserve-card" data-kpi="reserve" title="Reserva inicial $16,77 M COP (15 %)">
+        <div class="kpi-head">
+          <span class="kpi-label">Reserva COP</span>
+          <span class="kpi-dot" id="kpi-reserve-dot"></span>
+        </div>
+        <div class="kpi-val" id="kpi-reserve-val">$16,77 M</div>
+        <div class="kpi-sub" id="kpi-reserve-sub">15 % p/ riesgos</div>
+      </button>
+
+      <button type="button" class="kpi-card" id="kpi-climate-card" data-kpi="climate" title="Salud, carga semanal y clima del equipo">
+        <div class="kpi-head">
+          <span class="kpi-label">Clima Equipo</span>
+          <span class="kpi-dot" id="kpi-climate-dot"></span>
+        </div>
+        <div class="kpi-val" id="kpi-climate-val">85 %</div>
+        <div class="kpi-sub" id="kpi-climate-sub">Salud estable</div>
+      </button>
+
+      <button type="button" class="kpi-card" id="kpi-risk-card" data-kpi="risk" title="Exposición IA/Ciber y Ley 1581">
+        <div class="kpi-head">
+          <span class="kpi-label">Riesgo IA/Ciber</span>
+          <span class="kpi-dot" id="kpi-risk-dot"></span>
+        </div>
+        <div class="kpi-val" id="kpi-risk-val">0 inc.</div>
+        <div class="kpi-sub" id="kpi-risk-sub">Controlado</div>
+      </button>
+
+      <button type="button" class="kpi-card" id="kpi-value-card" data-kpi="value" title="Resolución IA, Adopción y Documentación">
+        <div class="kpi-head">
+          <span class="kpi-label">Valor / Sostenib.</span>
+          <span class="kpi-dot" id="kpi-value-dot"></span>
+        </div>
+        <div class="kpi-val" id="kpi-value-val">32 %</div>
+        <div class="kpi-sub" id="kpi-value-sub">Res 0% · Doc 15%</div>
+      </button>
+    </div>
+
+    <!-- Banda de Avatares Caricaturescos Reactivos en SVG -->
+    <div class="team-band" id="team-band" aria-label="Estado anímico del equipo de proyecto"></div>
+  </section>
+
+  <!-- ======================================================================
+       CONTENEDOR PRINCIPAL DE VISTAS
+       ====================================================================== -->
+  <main class="stage-container no-print" id="stage-container">
+
+    <!-- ====================================================================
+         PANTALLA 0: PORTADA / TABLERO INICIAL
+         ==================================================================== -->
+    <section class="screen" id="screen-start">
+      <div class="hero-board">
+        <div class="hero-left">
+          <div class="pill-tag">🎮 Simulador Gerencial Ilustrado · RA1 + RA2 + RA3</div>
+          <h2 class="hero-title">Director de Proyecto en <span>6 Meses</span></h2>
+          <p class="hero-question">Pregunta rectora: <strong>«¿Cómo demuestro que este proyecto vale la pena?»</strong></p>
+          <p class="hero-desc">
+            Toma el mando del proyecto conductor del Módulo 5 —el <strong>Asistente de IA para la Mesa de Servicios TI</strong> ($128,57 M COP, 4.000 usuarios)— y gobierna 6 turnos mensuales reales con consecuencias en cascada sobre tus 6 KPIs vitales.
+          </p>
+
+          <!-- Ilustración grupal SVG del equipo en portada -->
+          <div class="hero-cast" id="hero-cast"></div>
+
+          <!-- Formulario de Director y Modo -->
+          <div class="setup-box">
+            <div class="setup-row">
+              <label for="input-player-name" class="setup-label">Nombre del Director(a) de Proyecto (aparecerá en el Acta):</label>
+              <input type="text" id="input-player-name" class="input-comic" placeholder="Ej. Ana María Gómez · Esp. Ciberseguridad" maxlength="60" />
+            </div>
+            <div class="setup-row">
+              <span class="setup-label">Modalidad de simulación:</span>
+              <div class="mode-toggle" role="radiogroup" aria-label="Modalidad de dificultad">
+                <button type="button" class="mode-btn active" id="mode-guided" data-mode="guided">
+                  🧭 Guiado <small>(con pistas curriculares)</small>
+                </button>
+                <button type="button" class="mode-btn" id="mode-executive" data-mode="executive">
+                  🔥 Comité Exigente <small>(sin pistas)</small>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="resume-banner hidden" id="resume-banner">
+            <div>
+              <strong>💾 Partida guardada detectada:</strong>
+              <span id="resume-info">Mes 1 en progreso</span>
+            </div>
+            <button type="button" class="btn-comic btn-sky" id="btn-resume">Continuar partida →</button>
+          </div>
+        </div>
+
+        <div class="hero-right">
+          <!-- Tarjeta Campaña Principal -->
+          <article class="campaign-card campaign-main">
+            <div class="card-ribbon">CAMPAÑA PRINCIPAL · 6 MESES</div>
+            <h3>🤖 Asistente de IA · Mesa de Servicios TI</h3>
+            <p class="campaign-sub">IES · 2.300 tickets/mes · 4.000 usuarios · $128,57 M COP</p>
+            <ul class="campaign-bullets">
+              <li><strong>Mes 1:</strong> Configurador de enfoque (4 preguntas) + metas SMART.</li>
+              <li><strong>Mes 2:</strong> Memorando de Matrícula ($14,28 M COP · Ley 1581).</li>
+              <li><strong>Mes 3:</strong> Sliders de carga (125 % / 120 %) + cirugía RACI.</li>
+              <li><strong>Mes 4:</strong> Matriz de Riesgos 5×5 (R1–R8) y bloqueo R4.</li>
+              <li><strong>Mes 5:</strong> Feedback SBI, nube ($1,36 M) y adopción ADKAR.</li>
+              <li><strong>Mes 6:</strong> Semáforo ROJO 70 % doc y Comité Go/No-Go (4 finales).</li>
+            </ul>
+            <button type="button" class="btn-comic btn-green btn-lg btn-full" id="btn-start-main">
+              🎲 Iniciar Campaña Principal (Mes 1)
+            </button>
+          </article>
+
+          <!-- Tarjeta Modo Desafío Express SOC -->
+          <article class="campaign-card campaign-soc">
+            <div class="card-ribbon ribbon-orange">MODO DESAFÍO EXPRESS · CASO B3</div>
+            <h3>🏥 SOC Aumentado con IA · Red de 4 Clínicas</h3>
+            <p class="campaign-sub">&gt;6.000 alertas/día · MTTD 36 h · 3 analistas · Logs pacientes</p>
+            <p class="soc-mini-desc">
+              3 crisis tácticas de alto voltaje sobre resistencia humana, privacidad de pacientes en la nube y salida del Ing. de Datos al Mes 6. Otorga la insignia <strong>Comandante SOC</strong>.
+            </p>
+            <button type="button" class="btn-comic btn-orange btn-full" id="btn-start-soc">
+              ⚡ Jugar Desafío SOC 4 Clínicas
+            </button>
+          </article>
+
+          <!-- Registro de Mejor Puntaje -->
+          <div class="best-score-box" id="best-score-box">
+            <span class="best-ico">🏆</span>
+            <span id="best-score-text">Aún no registras una campaña completada en este navegador.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         PANTALLA DE TURNO MENSUAL (MESES 1 AL 6)
+         ==================================================================== -->
+    <section class="screen hidden" id="screen-month" aria-live="polite">
+      <div class="month-header-card">
+        <div class="month-badge" id="month-badge">MES 1 · RA1</div>
+        <div class="month-head-copy">
+          <h2 id="month-title">Arquitectura del Plan</h2>
+          <p id="month-briefing"></p>
+        </div>
+      </div>
+
+      <div class="tip-box hidden" id="month-tip-box">
+        <span class="tip-ico">💡</span>
+        <div id="month-tip-text"></div>
+      </div>
+
+      <!-- Zona interactiva específica del mes (renderizada dinámicamente) -->
+      <div class="month-workspace" id="month-workspace"></div>
+
+      <!-- Tarjeta de Retroalimentación Pedagógica ("Espejo del Comité") -->
+      <div class="mirror-card hidden" id="month-mirror">
+        <div class="mirror-header">
+          <span class="mirror-stamp" id="mirror-stamp">ESPEJO DEL COMITÉ</span>
+          <h3 id="mirror-title">Impacto de tu decisión</h3>
+        </div>
+        <div class="mirror-body" id="mirror-body"></div>
+        <div class="mirror-deltas" id="mirror-deltas"></div>
+        <div class="mirror-footer">
+          <button type="button" class="btn-comic btn-green btn-lg" id="btn-next-month">
+            Avanzar al siguiente mes →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         PANTALLA MODO DESAFÍO EXPRESS: SOC 4 CLÍNICAS
+         ==================================================================== -->
+    <section class="screen hidden" id="screen-soc" aria-live="polite">
+      <div class="soc-header-card">
+        <div>
+          <span class="pill-tag pill-orange">MODO DESAFÍO EXPRESS · CASO OFICIAL B3</span>
+          <h2>🏥 SOC Aumentado con IA · Red de 4 Clínicas</h2>
+          <p id="soc-context-text"></p>
+        </div>
+        <div class="soc-meters" id="soc-meters"></div>
+      </div>
+
+      <!-- Mapa SVG interactivo de las 4 clínicas -->
+      <div class="soc-map-panel" id="soc-map-panel"></div>
+
+      <!-- Escenario actual de las 3 crisis -->
+      <div class="soc-decision-area" id="soc-decision-area"></div>
+    </section>
+
+    <!-- ====================================================================
+         PANTALLA FINAL + RADAR DE COMPETENCIAS + INSIGNIAS
+         ==================================================================== -->
+    <section class="screen hidden" id="screen-final" aria-live="polite">
+      <div class="final-banner" id="final-banner">
+        <div class="final-stamp-wrap">
+          <div class="final-stamp" id="final-stamp">VEREDICTO</div>
+        </div>
+        <div class="final-copy">
+          <span class="pill-tag" id="final-kicker">CIERRE MES 6 · COMITÉ DIRECTIVO FET</span>
+          <h2 id="final-outcome-title">Desenlace del Proyecto</h2>
+          <p id="final-outcome-desc"></p>
+        </div>
+        <div class="final-score-pill">
+          <span>PUNTAJE GLOBAL</span>
+          <strong id="final-total-score">0 / 100</strong>
+        </div>
+      </div>
+
+      <div class="final-grid">
+        <!-- Radar SVG de Competencias RA1, RA2, RA3 -->
+        <article class="comic-panel">
+          <h3>🎯 Radar de Competencias (FO-GAC-04)</h3>
+          <div class="radar-wrap" id="final-radar"></div>
+          <div class="ra-bars" id="final-ra-bars"></div>
+        </article>
+
+        <!-- Balance de los 6 KPIs -->
+        <article class="comic-panel">
+          <h3>📊 Balance Final de los 6 KPIs</h3>
+          <div class="final-kpis-grid" id="final-kpis-grid"></div>
+          <div class="final-reflection-box">
+            <h4>💬 Respuesta a la pregunta rectora</h4>
+            <p id="final-guiding-answer"></p>
+          </div>
+        </article>
+      </div>
+
+      <!-- Vitrina de Insignias -->
+      <article class="comic-panel">
+        <h3>🏅 Insignias Desbloqueadas (<span id="badges-count">0</span> / 6)</h3>
+        <div class="badges-grid" id="final-badges-grid"></div>
+      </article>
+
+      <!-- Cronología resumida -->
+      <article class="comic-panel">
+        <h3>🗂️ Bitácora Auditable de Decisiones (Insumo para B4 / B5)</h3>
+        <div class="log-timeline" id="final-log-timeline"></div>
+      </article>
+
+      <div class="final-actions">
+        <button type="button" class="btn-comic btn-gold btn-lg" id="btn-final-print">
+          🖨️ Imprimir / Guardar Acta Ejecutiva (PDF)
+        </button>
+        <button type="button" class="btn-comic btn-orange btn-lg" id="btn-final-soc">
+          🏥 Jugar Desafío SOC 4 Clínicas
+        </button>
+        <button type="button" class="btn-comic btn-green btn-lg" id="btn-final-replay">
+          🎲 Jugar Nueva Partida
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================
+       MODAL DE DETALLE KPI / FÓRMULA EVM
+       ====================================================================== -->
+  <div class="modal-backdrop hidden no-print" id="kpi-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="kpi-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="kpi-modal-title">Detalle de Indicador</h3>
+        <button type="button" class="modal-close" id="btn-close-kpi-modal" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body" id="kpi-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       ACTA EJECUTIVA IMPRIMIBLE (Solo visible en @media print)
+       ====================================================================== -->
+  <section class="print-only" id="print-report" aria-label="Acta Ejecutiva Imprimible"></section>
+
+  <!-- Scripts clásicos (sin ES modules para máxima compatibilidad file://) -->
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

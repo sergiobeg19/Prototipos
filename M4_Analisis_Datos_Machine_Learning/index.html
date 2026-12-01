@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ML Pipeline Lab · Módulo 4: Análisis de Datos y Machine Learning · FET</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Canvas de confeti al completar el laboratorio -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- ====================================================================
+       BARRA HUD INSTITUCIONAL FET (PERMANENTE)
+       ==================================================================== -->
+  <header class="hud-bar no-print">
+    <div class="hud-brand">
+      <img src="assets/logo_fet.png" alt="Logo Fundación Escuela Tecnológica de Neiva FET" class="hud-logo" />
+      <div class="hud-titles">
+        <span class="hud-module-tag">Módulo 4 · Análisis de Datos y ML</span>
+        <strong class="hud-app-name">ML Pipeline Lab</strong>
+      </div>
+    </div>
+
+    <div class="hud-kpis" aria-label="Indicadores operativos del laboratorio">
+      <div class="kpi-pill kpi-teal" title="Integridad Metodológica (penaliza fuga de datos, sesgos y trampas estadísticas)">
+        <span class="kpi-label">Integridad</span>
+        <strong id="kpi-integrity">100%</strong>
+        <div class="kpi-mini-bar"><div id="kpi-integrity-bar" style="width:100%"></div></div>
+      </div>
+      <div class="kpi-pill kpi-violet" title="Cobertura / Recall de amenazas y anomalías reales">
+        <span class="kpi-label">Cobertura / Recall</span>
+        <strong id="kpi-recall">50%</strong>
+        <div class="kpi-mini-bar"><div id="kpi-recall-bar" style="width:50%"></div></div>
+      </div>
+      <div class="kpi-pill kpi-orange" title="Salud Operativa del equipo (cae si provocas Fatiga de Alertas)">
+        <span class="kpi-label">Salud Operativa</span>
+        <strong id="kpi-health">90%</strong>
+        <div class="kpi-mini-bar"><div id="kpi-health-bar" style="width:90%"></div></div>
+      </div>
+      <div class="kpi-pill kpi-yellow" title="Presupuesto de Riesgo Operativo ($100,000 iniciales)">
+        <span class="kpi-label">Riesgo ($)</span>
+        <strong id="kpi-budget">$100,000</strong>
+      </div>
+    </div>
+
+    <div class="hud-actions">
+      <span id="hud-progress-text" class="progress-badge">0/4 Misiones</span>
+      <button id="btn-sound" class="icon-btn" type="button" title="Activar/Silenciar sonido" aria-label="Sonido">🔊</button>
+      <button id="btn-fullscreen" class="icon-btn" type="button" title="Pantalla completa" aria-label="Pantalla completa">⛶</button>
+      <button id="btn-print-hud" class="hud-cta-btn" type="button" title="Ver o imprimir Bitácora Analítica">🖨️ Bitácora</button>
+      <button id="btn-reset" class="icon-btn btn-danger-outline" type="button" title="Reiniciar simulación" aria-label="Reiniciar">↺</button>
+    </div>
+  </header>
+
+  <!-- Navegación rápida del Ciclo Analítico (4 Misiones + Portada + Bitácora) -->
+  <nav class="mission-nav no-print" aria-label="Navegación de misiones">
+    <button id="nav-intro" class="nav-pill active" data-screen="intro" type="button">🏠 Portada</button>
+    <button id="nav-m1" class="nav-pill" data-screen="m1" type="button"><span class="pill-step">M1</span> EDA &amp; Extremos</button>
+    <button id="nav-m2" class="nav-pill" data-screen="m2" type="button"><span class="pill-step">M2</span> Anti-Fuga &amp; Binomial</button>
+    <button id="nav-m3" class="nav-pill" data-screen="m3" type="button"><span class="pill-step">M3</span> Umbral 2×2 &amp; Clustering</button>
+    <button id="nav-m4" class="nav-pill" data-screen="m4" type="button"><span class="pill-step">M4</span> Guardia MLOps Drift</button>
+    <button id="nav-report" class="nav-pill nav-pill-report" data-screen="report" type="button">📋 Bitácora Final</button>
+  </nav>
+
+  <!-- ====================================================================
+       TIRA CÓMIC DE ASISTENTES (DRA. ADA DATOS + MINI-BOT ML)
+       ==================================================================== -->
+  <section id="assistant-strip" class="assistant-strip no-print" aria-live="polite">
+    <div id="ada-avatar" class="char-frame char-ada"></div>
+    <div class="speech-bubble">
+      <div class="speech-head">
+        <span id="assistant-speaker" class="speaker-tag">Dra. Ada Datos &amp; Mini-Bot ML</span>
+        <span id="assistant-tip-badge" class="tip-tag">Laboratorio Activo</span>
+      </div>
+      <p id="assistant-message">¡Bienvenida/o a ML Pipeline Lab! Construiremos juntos un ciclo analítico reproducible sin fugas de datos, sin sesgos ocultos y blindado contra el drift.</p>
+    </div>
+    <div id="bot-avatar" class="char-frame char-bot"></div>
+  </section>
+
+  <main class="lab-container">
+    <!-- ==================================================================
+         PANTALLA 0: PORTADA / LABORATORIO
+         ================================================================== -->
+    <section id="screen-intro" class="screen active">
+      <div id="resume-banner" class="resume-banner hidden">
+        <div>
+          <strong>💾 Partida guardada detectada:</strong>
+          <span id="resume-summary"></span>
+        </div>
+        <div class="resume-actions">
+          <button id="btn-resume" class="btn btn-teal" type="button">Continuar partida</button>
+          <button id="btn-new-run" class="btn btn-outline" type="button">Empezar de cero</button>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <div class="hero-copy">
+          <div class="comic-eyebrow">Especialización en Ciberseguridad · FET · Docente: Jhon Gerardo Vera Feria</div>
+          <h1>ML Pipeline Lab:<br /><span class="highlight-teal">El Simulador del Ciclo Analítico Reproducible</span></h1>
+          <p class="hero-lead">
+            Asume el rol de <strong>Científica/o de Datos Líder</strong>. Opera gráficos estadísticos en vivo, ensambla pipelines libres de <em>Data Leakage</em>, calibra umbrales sobre 200 tickets IA, escala tráfico de red en Canvas 2D y defiende tu modelo durante 4 meses contra <em>Data &amp; Concept Drift</em>.
+          </p>
+
+          <div class="setup-box">
+            <div class="field-group">
+              <label for="input-student-name">Nombre del Científico / Estudiante (para tu Bitácora Imprimible):</label>
+              <input id="input-student-name" type="text" placeholder="Ej. Camila Rojas · Cohorte Ciberseguridad FET" maxlength="60" />
+            </div>
+
+            <div class="mode-selector">
+              <span class="mode-label">Modalidad de acceso:</span>
+              <div class="mode-buttons">
+                <button class="mode-btn active" data-mode="campaign" type="button">🧭 Modo Campaña (S1 → S3)</button>
+                <button class="mode-btn" data-mode="free" type="button">🧪 Laboratorio Libre (Salto directo)</button>
+              </div>
+            </div>
+
+            <button id="btn-start-lab" class="btn btn-orange btn-lg" type="button">🚀 ¡Iniciar Ciclo Analítico Reproducible!</button>
+          </div>
+        </div>
+
+        <div class="hero-art">
+          <div class="hero-stage">
+            <div id="intro-ada-art" class="hero-char"></div>
+            <div id="intro-bot-art" class="hero-char"></div>
+          </div>
+          <div class="hero-caption">
+            <strong>Dra. Ada Datos &amp; Mini-Bot ML</strong> vigilan tus métricas: ¡si introduces fuga de datos o borras un extremo real, la antena del robot entrará en alarma!
+          </div>
+        </div>
+      </div>
+
+      <h2 class="section-heading">Mapa del Ciclo Analítico Reproducible (CRISP-DM · Semanas 1 a 3)</h2>
+      <div class="cycle-grid">
+        <article class="cycle-card accent-teal" data-jump="m1">
+          <div class="cycle-top"><span class="badge-week">Semana 1 · U1</span><span class="cycle-num">M1</span></div>
+          <h3>EDA y la Trampa de los Extremos</h3>
+          <p><strong>Caso VPN (12 ventanas):</strong> analiza el pico de <code>23</code> fallos en serie temporal + Boxplot, desenmascara la falacia del denominador y resuelve ceros legítimos vs. nulos (<code>RIC=0</code>).</p>
+          <span class="cycle-tag">Insumo A1 · CRISP-DM</span>
+        </article>
+
+        <article class="cycle-card accent-violet" data-jump="m2">
+          <div class="cycle-top"><span class="badge-week">Semana 1→2 · U1</span><span class="cycle-num">M2</span></div>
+          <h3>Constructor Anti-Fuga y Binomial</h3>
+          <p><strong>UCI Spambase (4,601 correos):</strong> ensambla <code>SHA-256</code> → <code>GroupShuffleSplit</code> → <code>fit</code> solo en Train, combate el medidor de <em>Data Leakage</em> y simula la Binomial <code>n=10</code>.</p>
+          <span class="cycle-tag">Insumo A1/A2 · Zero-Leakage</span>
+        </article>
+
+        <article class="cycle-card accent-orange" data-jump="m3">
+          <div class="cycle-top"><span class="badge-week">Semana 2 · U2</span><span class="cycle-num">M3</span></div>
+          <h3>Umbral 2×2 y Clustering Canvas</h3>
+          <p><strong>200 Tickets IA + Tráfico 2D:</strong> derrota la paradoja del 85% Accuracy, ajusta umbrales (<code>0.35 / 0.50 / 0.70</code>), audita sesgo Chat 75% vs. Correo 50% y escala K-Means/DBSCAN en vivo.</p>
+          <span class="cycle-tag">Insumo A2 · Supervisado &amp; No Supervisado</span>
+        </article>
+
+        <article class="cycle-card accent-yellow" data-jump="m4">
+          <div class="cycle-top"><span class="badge-week">Semana 3 · U2/U3</span><span class="cycle-num">M4</span></div>
+          <h3>Guardia MLOps contra Drift</h3>
+          <p><strong>4 Meses en Producción:</strong> configura bandas Isolation Forest P1/P2/P3 y contiene Data/Concept Drift (<code>38→63</code> palabras, p95 <code>160→245 ms</code>, <code>PSI &gt; 0.2</code>) con <em>Shadow Mode</em>.</p>
+          <span class="cycle-tag">Insumo A3 · Sustentación 8 min</span>
+        </article>
+      </div>
+
+      <div class="card badges-shelf-card">
+        <h3>🏅 Insignias Científicas Desbloqueables</h3>
+        <div id="intro-badges-preview" class="badges-row"></div>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         MISIÓN 1: EDA Y LA TRAMPA DE LOS EXTREMOS (CASO VPN 12 VENTANAS)
+         ================================================================== -->
+    <section id="screen-m1" class="screen">
+      <div class="mission-header header-teal">
+        <div>
+          <span class="mission-kicker">Misión 1 · Unidad 1 (Semana 1) · Caso Bitácora VPN</span>
+          <h2>EDA y la Trampa de los Extremos</h2>
+        </div>
+        <div class="mission-header-controls">
+          <div class="segmented">
+            <button id="btn-m1-clase" class="seg-btn active" type="button">Turno Clase (Pico 23)</button>
+            <button id="btn-m1-taller" class="seg-btn" type="button">Turno Taller (Pico 18)</button>
+          </div>
+          <span id="m1-status-pill" class="status-pill pending">En progreso</span>
+        </div>
+      </div>
+
+      <div class="lab-grid-2">
+        <!-- Panel 1A: Serie Temporal + Boxplot en vivo -->
+        <div class="card">
+          <div class="card-head">
+            <h3>1. Serie Temporal &amp; Boxplot en Vivo (12 Ventanas VPN)</h3>
+            <span class="mini-tag tag-teal">Experimenta el efecto del extremo</span>
+          </div>
+          <p id="m1-dataset-subtitle" class="card-sub"></p>
+
+          <div class="experiment-bar">
+            <span class="exp-label">Experimento en tabla:</span>
+            <button id="btn-m1-keep-extreme" class="btn btn-teal btn-sm" type="button">✅ Conservar extremo e investigar</button>
+            <button id="btn-m1-drop-extreme" class="btn btn-red btn-sm" type="button">✂️ Eliminar extremo «para limpiar la media»</button>
+          </div>
+
+          <div class="charts-dual">
+            <div class="chart-box">
+              <div class="chart-title">Serie temporal de fallos por ventana (5 min)</div>
+              <div id="m1-timeseries-svg" class="svg-host"></div>
+            </div>
+            <div class="chart-box">
+              <div class="chart-title">Diagrama de Caja y Bigotes (Tukey 1.5×RIC)</div>
+              <div id="m1-boxplot-svg" class="svg-host"></div>
+            </div>
+          </div>
+
+          <div class="stats-strip">
+            <div class="stat-tile"><span>Media (x̄)</span><strong id="m1-stat-mean">6.00</strong></div>
+            <div class="stat-tile"><span>Mediana (Q2)</span><strong id="m1-stat-median">4.50</strong></div>
+            <div class="stat-tile"><span>RIC (Q3−Q1)</span><strong id="m1-stat-iqr">2.50</strong></div>
+            <div class="stat-tile"><span>Cerca Sup.</span><strong id="m1-stat-fence">9.75</strong></div>
+            <div class="stat-tile stat-risk"><span>Riesgo Ceguera</span><strong id="m1-stat-blindness">BAJO</strong></div>
+          </div>
+          <p id="m1-extreme-note" class="note-banner"></p>
+        </div>
+
+        <!-- Panel 1B: Falacia del Denominador + Dictamen NIST -->
+        <div class="card">
+          <div class="card-head">
+            <h3>2. Detector de Falacia del Denominador</h3>
+            <div class="segmented">
+              <button id="btn-m1-view-counts" class="seg-btn active" type="button">Conteos Brutos</button>
+              <button id="btn-m1-view-rates" class="seg-btn" type="button">Tasas (÷ Intentos)</button>
+            </div>
+          </div>
+          <p class="card-sub">Alterna entre conteos brutos y tasas normalizadas. Luego selecciona qué activo concentra mayor riesgo real por intento:</p>
+
+          <div id="m1-denom-svg" class="svg-host chart-box"></div>
+          <div id="m1-denom-choices" class="choice-row"></div>
+          <div id="m1-denom-feedback" class="feedback-box hidden"></div>
+
+          <hr class="comic-divider" />
+
+          <div class="card-head">
+            <h3>3. Dictamen del Extremo (Secuencia NIST: Evento → Alerta → Incidente)</h3>
+          </div>
+          <p class="card-sub">¿Cuál es la decisión metodológica correcta frente a la ventana extrema con latencia elevada?</p>
+          <div id="m1-verdict-choices" class="choice-stack"></div>
+          <div id="m1-verdict-feedback" class="feedback-box hidden"></div>
+        </div>
+      </div>
+
+      <!-- Panel 1C: Reto Rápido de Calidad (Ceros legítimos vs. Nulos / RIC=0) -->
+      <div class="card">
+        <div class="card-head">
+          <h3>4. Reto Forense de Calidad: Ceros Legítimos vs. Valores Nulos y Trampa <code>RIC = 0</code></h3>
+          <span class="mini-tag tag-orange">Resuelve las 3 tarjetas</span>
+        </div>
+        <div id="m1-quality-container" class="quality-grid"></div>
+      </div>
+
+      <div class="mission-footer">
+        <p class="footer-hint">Completa el análisis del denominador, el dictamen del extremo (con el dato conservado) y las 3 tarjetas de calidad para validar Misión 1.</p>
+        <button id="btn-m1-complete" class="btn btn-teal btn-lg" type="button">✅ Validar Misión 1 y Pasar a Misión 2 →</button>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         MISIÓN 2: CONSTRUCTOR ANTI-FUGA + SIMULADOR BINOMIAL (SPAMBASE)
+         ================================================================== -->
+    <section id="screen-m2" class="screen">
+      <div class="mission-header header-violet">
+        <div>
+          <span class="mission-kicker">Misión 2 · Unidad 1→2 · Corpus UCI Spambase (4,601 correos)</span>
+          <h2>Constructor Anti-Fuga de Datos y Simulador Binomial</h2>
+        </div>
+        <span id="m2-status-pill" class="status-pill pending">En progreso</span>
+      </div>
+
+      <!-- Banda de datos UCI Spambase -->
+      <div class="corpus-strip">
+        <span><strong>Dataset:</strong> UCI Spambase (1999)</span>
+        <span><strong>Registros:</strong> 4,601 correos</span>
+        <span><strong>Predictoras:</strong> 57 (7 foco) + <code>spam</code></span>
+        <span><strong>Vectores X repetidos:</strong> 391 grupos</span>
+        <span><strong>Nulos:</strong> 0 (ceros válidos)</span>
+        <span><strong>Proporción spam:</strong> p̂ = 39.4%</span>
+      </div>
+
+      <div class="lab-grid-2">
+        <!-- 2A: Constructor interactivo de Pipeline -->
+        <div class="card">
+          <div class="card-head">
+            <h3>1. Ensamblador de Pipeline Anti-Fuga</h3>
+            <button id="btn-m2-shuffle" class="btn btn-outline btn-xs" type="button">🔀 Desordenar</button>
+          </div>
+          <p class="card-sub">
+            Arrastra los bloques (o usa los botones <strong>▲ / ▼</strong>) para construir el orden metodológico sin fuga de datos. Además configura los interruptores de <strong>Partición</strong> y <strong>Escalado</strong> antes de ejecutar.
+          </p>
+
+          <div class="pipeline-toggles">
+            <div class="toggle-group">
+              <span class="toggle-title">Estrategia de Partición (80/20):</span>
+              <div class="segmented">
+                <button id="btn-m2-split-random" class="seg-btn active" type="button">train_test_split aleatorio</button>
+                <button id="btn-m2-split-group" class="seg-btn" type="button">GroupShuffleSplit (57 X)</button>
+              </div>
+            </div>
+            <div class="toggle-group">
+              <span class="toggle-title">Momento del Escalador:</span>
+              <div class="segmented">
+                <button id="btn-m2-scale-all" class="seg-btn active" type="button">fit_transform en TODO el CSV</button>
+                <button id="btn-m2-scale-train" class="seg-btn" type="button">fit solo en Train → transform Test</button>
+              </div>
+            </div>
+          </div>
+
+          <ul id="m2-pipeline-list" class="pipeline-list" aria-label="Pasos del pipeline ordenables"></ul>
+
+          <div class="pipeline-run-row">
+            <button id="btn-m2-run" class="btn btn-violet btn-lg" type="button">⚡ Ejecutar Pipeline en 4,601 Correos</button>
+          </div>
+        </div>
+
+        <!-- 2B: Medidor de Contaminación / Fuga en Vivo -->
+        <div class="card">
+          <div class="card-head">
+            <h3>2. Medidor de Contaminación / Data Leakage</h3>
+            <span id="m2-leakage-pct" class="leak-badge leak-high">Sin ejecutar</span>
+          </div>
+
+          <div class="leak-meter-wrap">
+            <div class="leak-meter-track">
+              <div id="m2-leakage-bar" class="leak-meter-fill" style="width: 0%"></div>
+            </div>
+            <div class="leak-scale">
+              <span>0% Limpio</span>
+              <span>50% Contaminado</span>
+              <span>100% Fuga Crítica</span>
+            </div>
+          </div>
+
+          <div id="m2-flow-svg" class="svg-host chart-box"></div>
+
+          <div class="stats-strip stats-3">
+            <div class="stat-tile"><span>Solapamiento Grupos</span><strong id="m2-overlap-count">—</strong></div>
+            <div class="stat-tile"><span>Accuracy Aparente</span><strong id="m2-metric-apparent">—</strong></div>
+            <div class="stat-tile"><span>Desempeño Real</span><strong id="m2-metric-real">—</strong></div>
+          </div>
+
+          <div id="m2-leakage-verdict" class="feedback-box">
+            Configura las estrategias, ordena los 5 bloques del pipeline y presiona <strong>«Ejecutar Pipeline»</strong> para auditar la fuga de datos.
+          </div>
+        </div>
+      </div>
+
+      <!-- 2C: Simulador Binomial Interactivo (n=10) -->
+      <div class="card">
+        <div class="card-head">
+          <h3>3. Simulador de Incertidumbre Binomial (<code>n = 10</code> Correos Futuros)</h3>
+          <button id="btn-m2-bin-reset" class="btn btn-outline btn-xs" type="button">↺ Valores Spambase (p=0.394, n=10)</button>
+        </div>
+
+        <div class="lab-grid-2">
+          <div>
+            <p class="card-sub">Ajusta la proporción estimada <code>p̂</code> y el tamaño de lote <code>n</code> para explorar <code>P(X = k)</code> y <code>P(X ≥ 1) = 1 − (1 − p̂)ⁿ</code>:</p>
+            <div class="slider-row">
+              <label for="m2-bin-p">Probabilidad de spam (<code>p̂</code>): <strong id="m2-bin-p-val">0.394</strong></label>
+              <input id="m2-bin-p" type="range" min="0.05" max="0.90" step="0.002" value="0.394" />
+            </div>
+            <div class="slider-row">
+              <label for="m2-bin-n">Número de correos (<code>n</code>): <strong id="m2-bin-n-val">10</strong></label>
+              <input id="m2-bin-n" type="range" min="5" max="20" step="1" value="10" />
+            </div>
+
+            <div class="stats-strip stats-3">
+              <div class="stat-tile"><span>P(X = 0) ningún spam</span><strong id="m2-bin-p0">0.67%</strong></div>
+              <div class="stat-tile stat-accent"><span>P(X ≥ 1) al menos 1</span><strong id="m2-bin-pge1">99.33%</strong></div>
+              <div class="stat-tile"><span>Esperado E[X]</span><strong id="m2-bin-expected">3.94</strong></div>
+            </div>
+
+            <div id="m2-binomial-svg" class="svg-host chart-box"></div>
+          </div>
+
+          <div class="assumptions-panel">
+            <h4>🔎 Auditoría Crítica de Supuestos Binomiales</h4>
+            <p class="card-sub">Un informe junior afirma: <em>«99.3% es la probabilidad validada de sufrir phishing hoy en los próximos 10 correos»</em>. Marca los <strong>3 supuestos/limitaciones reales</strong> que refutan esa extrapolación:</p>
+            <div id="m2-assumptions-list" class="check-stack"></div>
+            <button id="btn-m2-check-assumptions" class="btn btn-teal" type="button">Verificar Auditoría Binomial</button>
+            <div id="m2-assumptions-feedback" class="feedback-box hidden"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mission-footer">
+        <p class="footer-hint">Logra <strong>0% de Fuga de Datos</strong> en el pipeline de Spambase y valida los supuestos Binomiales para aprobar Misión 2.</p>
+        <button id="btn-m2-complete" class="btn btn-violet btn-lg" type="button">✅ Validar Misión 2 y Pasar a Misión 3 →</button>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         MISIÓN 3: CALIBRADOR UMBRAL 2×2 (200 TICKETS) + CLUSTERING CANVAS
+         ================================================================== -->
+    <section id="screen-m3" class="screen">
+      <div class="mission-header header-orange">
+        <div>
+          <span class="mission-kicker">Misión 3 · Unidad 2 (Semana 2) · Supervisado &amp; No Supervisado</span>
+          <h2>Calibrador de Umbral 2×2 y Sandbox de Clustering 2D</h2>
+        </div>
+        <span id="m3-status-pill" class="status-pill pending">En progreso</span>
+      </div>
+
+      <!-- Sub-navegación 3A / 3B -->
+      <div class="subtab-bar">
+        <button id="btn-m3-tab-a" class="subtab-btn active" type="button">📊 Parte 3A: 200 Tickets IA (Umbral 2×2 y Sesgo)</button>
+        <button id="btn-m3-tab-b" class="subtab-btn" type="button">🌌 Parte 3B: Sandbox K-Means / DBSCAN en Canvas 2D</button>
+      </div>
+
+      <!-- PARTE 3A: 200 TICKETS IA -->
+      <div id="m3-panel-a" class="subpanel active">
+        <div class="card">
+          <div class="card-head">
+            <h3>1. Selección de Modelo (Desenmascara Paradoja del Accuracy, Fuga y Overfitting)</h3>
+            <span class="mini-tag tag-orange">200 tickets · 30 escalar / 170 no</span>
+          </div>
+          <div id="m3-model-cards" class="model-grid"></div>
+          <div id="m3-model-feedback" class="feedback-box hidden"></div>
+        </div>
+
+        <div class="lab-grid-2">
+          <!-- Controles de umbral + Matriz 2x2 -->
+          <div class="card">
+            <div class="card-head">
+              <h3>2. Calibrador de Umbral en Vivo</h3>
+              <div class="segmented">
+                <button id="btn-m3-cost-soc" class="seg-btn active" type="button">Cupo SOC ≤ 45/sem</button>
+                <button id="btn-m3-cost-ransom" class="seg-btn" type="button">Modo Ransomware (FN Alto)</button>
+              </div>
+            </div>
+
+            <div class="preset-row">
+              <span>Umbrales clave de clase:</span>
+              <button class="btn btn-outline btn-xs m3-preset-btn" data-th="0.35" type="button">0.35 (Alta Cobertura)</button>
+              <button class="btn btn-outline btn-xs m3-preset-btn" data-th="0.50" type="button">0.50 (Equilibrio SOC)</button>
+              <button class="btn btn-outline btn-xs m3-preset-btn" data-th="0.70" type="button">0.70 (Alta Precisión)</button>
+            </div>
+
+            <div class="slider-row">
+              <label for="m3-threshold-slider">Umbral de decisión (<code>threshold</code>): <strong id="m3-threshold-val">0.50</strong></label>
+              <input id="m3-threshold-slider" type="range" min="0.15" max="0.85" step="0.01" value="0.50" />
+            </div>
+
+            <div class="cm-wrapper">
+              <div class="cm-axis-top">Predicción del Modelo</div>
+              <div class="cm-grid">
+                <div class="cm-corner">Real ↓ / Pred →</div>
+                <div class="cm-head">Pred: Escalar (1)</div>
+                <div class="cm-head">Pred: No Escalar (0)</div>
+
+                <div class="cm-row-head">Real: Escalar (30)</div>
+                <div class="cm-cell cm-tp"><span>TP (Detectados)</span><strong id="cm-tp">24</strong></div>
+                <div class="cm-cell cm-fn"><span>FN (Omitidos)</span><strong id="cm-fn">6</strong></div>
+
+                <div class="cm-row-head">Real: No Escalar (170)</div>
+                <div class="cm-cell cm-fp"><span>FP (Falsas Alertas)</span><strong id="cm-fp">16</strong></div>
+                <div class="cm-cell cm-tn"><span>TN (Correctos)</span><strong id="cm-tn">154</strong></div>
+              </div>
+            </div>
+
+            <div class="stats-strip stats-4">
+              <div class="stat-tile"><span>Accuracy</span><strong id="m3-acc">89.0%</strong></div>
+              <div class="stat-tile"><span>Precision</span><strong id="m3-prec">60.0%</strong></div>
+              <div class="stat-tile stat-accent"><span>Recall</span><strong id="m3-rec">80.0%</strong></div>
+              <div class="stat-tile"><span>F1-Score</span><strong id="m3-f1">68.6%</strong></div>
+            </div>
+
+            <div class="queue-strip">
+              <div><strong>Cola generada:</strong> <span id="m3-queue">40</span> tickets/sem <span id="m3-queue-status" class="mini-tag tag-teal">Dentro de cupo (≤45)</span></div>
+              <div><strong>Costo operativo est.:</strong> <strong id="m3-cost-est">$9,200</strong></div>
+            </div>
+
+            <button id="btn-m3-lock-threshold" class="btn btn-orange" type="button">📌 Confirmar Política de Umbral</button>
+            <div id="m3-threshold-feedback" class="feedback-box hidden"></div>
+          </div>
+
+          <!-- Auditoría de Sesgo por Canal (Chat vs Correo) -->
+          <div class="card">
+            <div class="card-head">
+              <h3>3. Auditoría de Sesgo Operativo por Canal</h3>
+              <span class="mini-tag tag-violet">Subgrupos ocultos</span>
+            </div>
+            <p class="card-sub">
+              Una métrica global (ej. 60% de precisión en umbral 0.50) puede esconder disparidades entre canales de entrada. Haz clic para desagregar los resultados entre <strong>Chat</strong> y <strong>Correo</strong>:
+            </p>
+            <button id="btn-m3-audit-channel" class="btn btn-violet" type="button">🔍 Auditar Desempeño por Canal (Chat vs. Correo)</button>
+
+            <div id="m3-channel-audit-box" class="channel-box hidden">
+              <div class="channel-row">
+                <div class="channel-meta">
+                  <strong>💬 Canal Chat</strong>
+                  <span id="m3-chat-detail">12 TP / 16 escalados</span>
+                </div>
+                <div class="channel-bar-track"><div id="m3-chat-bar" class="channel-bar bar-teal" style="width:75%"></div></div>
+                <strong id="m3-chat-prec" class="channel-pct">75.0%</strong>
+              </div>
+
+              <div class="channel-row">
+                <div class="channel-meta">
+                  <strong>✉️ Canal Correo</strong>
+                  <span id="m3-correo-detail">12 TP / 24 escalados</span>
+                </div>
+                <div class="channel-bar-track"><div id="m3-correo-bar" class="channel-bar bar-orange" style="width:50%"></div></div>
+                <strong id="m3-correo-prec" class="channel-pct">50.0%</strong>
+              </div>
+
+              <p class="note-banner">
+                <strong>Hallazgo clave:</strong> En umbral <code>0.50</code>, el canal Correo genera el doble de falsas alertas (<code>50%</code> precisión) que Chat (<code>75%</code>). ¿Qué acción técnica corresponde?
+              </p>
+              <div id="m3-bias-choices" class="choice-stack"></div>
+              <div id="m3-bias-feedback" class="feedback-box hidden"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PARTE 3B: SANDBOX DE CLUSTERING 2D EN HTML5 CANVAS -->
+      <div id="m3-panel-b" class="subpanel">
+        <div class="lab-grid-2">
+          <div class="card">
+            <div class="card-head">
+              <h3>Sandbox 2D Real: Tráfico de Red (<code>bytes_sent</code> vs. <code>duration</code>)</h3>
+              <span id="m3-scaler-badge" class="leak-badge leak-high">StandardScaler: OFF</span>
+            </div>
+
+            <div class="scaler-hero-bar">
+              <div>
+                <strong>Interruptor Mágico de Escalamiento:</strong>
+                <p class="tiny-text">Sin escalar, <code>bytes_sent</code> (0–4.8 millones) aplasta 16,000:1 a <code>duration</code> (1–300 s).</p>
+              </div>
+              <button id="btn-m3-scaler-toggle" class="btn btn-yellow" type="button">⚡ Activar StandardScaler: ON</button>
+            </div>
+
+            <div class="cluster-controls">
+              <div class="segmented">
+                <button id="btn-m3-algo-kmeans" class="seg-btn active" type="button">K-Means (Centroides)</button>
+                <button id="btn-m3-algo-dbscan" class="seg-btn" type="button">DBSCAN (Densidad + Anomalías)</button>
+              </div>
+              <div class="slider-inline">
+                <label for="m3-cluster-param"><span id="m3-cluster-param-label">Número de clusters (K)</span>: <strong id="m3-cluster-param-val">3</strong></label>
+                <input id="m3-cluster-param" type="range" min="2" max="6" step="1" value="3" />
+              </div>
+            </div>
+
+            <div class="canvas-wrap">
+              <canvas id="m3-clustering-canvas" width="640" height="380" aria-label="Gráfico interactivo 2D de clustering K-Means y DBSCAN"></canvas>
+            </div>
+
+            <div class="legend-strip">
+              <span><i class="dot dot-c0"></i> Grupo 1</span>
+              <span><i class="dot dot-c1"></i> Grupo 2</span>
+              <span><i class="dot dot-c2"></i> Grupo 3</span>
+              <span><i class="dot dot-noise"></i> ✕ Ruido / Anomalía Zero-Day (DBSCAN)</span>
+              <span>★ Centroide (K-Means)</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Diagnóstico No Supervisado y <em>Silhouette Score</em></h3>
+              <span class="mini-tag tag-teal">160 eventos de red</span>
+            </div>
+
+            <div class="stats-strip stats-3">
+              <div class="stat-tile stat-accent"><span>Silhouette Score</span><strong id="m3-silhouette">0.18</strong></div>
+              <div class="stat-tile"><span>Grupos Hallados</span><strong id="m3-clusters-found">3</strong></div>
+              <div class="stat-tile stat-risk"><span>Anomalías Aisladas</span><strong id="m3-anomalies-found">0</strong></div>
+            </div>
+
+            <div id="m3-cluster-note" class="note-banner"></div>
+
+            <hr class="comic-divider" />
+
+            <h4>🧪 Reto de Validación Experimental (Canvas 2D)</h4>
+            <p class="card-sub">
+              1) Observa el mapa con <code>StandardScaler: OFF</code>.<br />
+              2) Activa <code>StandardScaler: ON</code> y cambia a <strong>DBSCAN</strong> (prueba <code>eps ≈ 0.35–0.50</code>) para aislar las anomalías Zero-Day.<br />
+              3) Selecciona la conclusión técnica correcta:
+            </p>
+            <div id="m3-cluster-diagnosis-choices" class="choice-stack"></div>
+            <div id="m3-cluster-diagnosis-feedback" class="feedback-box hidden"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mission-footer">
+        <p class="footer-hint">Completa la calibración de umbral + auditoría de canal (3A) y el experimento de escalado/clustering en Canvas (3B) para validar Misión 3.</p>
+        <button id="btn-m3-complete" class="btn btn-orange btn-lg" type="button">✅ Validar Misión 3 y Pasar a Misión 4 →</button>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         MISIÓN 4: GUARDIA MLOPS DE 4 MESES CONTRA DATA / CONCEPT DRIFT
+         ================================================================== -->
+    <section id="screen-m4" class="screen">
+      <div class="mission-header header-yellow">
+        <div>
+          <span class="mission-kicker">Misión 4 · Unidad 2/3 (Semana 3) · Isolation Forest, Scoring y MLOps</span>
+          <h2>Guardia MLOps de 4 Meses contra Data y Concept Drift</h2>
+        </div>
+        <span id="m4-status-pill" class="status-pill pending">En progreso</span>
+      </div>
+
+      <!-- 4A: Política de Scoring Isolation Forest -->
+      <div class="card">
+        <div class="card-head">
+          <h3>1. Configuración Inicial: Bandas de Severidad Isolation Forest (Logs de Firewall)</h3>
+          <span class="mini-tag tag-violet">Antes de salir a producción</span>
+        </div>
+        <p class="card-sub">Define cómo responderá el SOC ante los scores de anomalía (<code>bytes_sent</code>, <code>duration</code>, puertos <code>22/3389</code>) para evitar bloqueos masivos injustificados:</p>
+        <div id="m4-policy-cards" class="policy-grid"></div>
+        <div id="m4-policy-feedback" class="feedback-box hidden"></div>
+      </div>
+
+      <!-- 4B: Tablero Cronológico de 4 Meses -->
+      <div class="card">
+        <div class="card-head">
+          <h3>2. Simulador de Guardia en Producción (Mes 1 → Mes 4)</h3>
+          <div id="m4-month-stepper" class="month-stepper"></div>
+        </div>
+
+        <div class="month-banner">
+          <div>
+            <span id="m4-month-badge" class="mini-tag tag-teal">Operación Nominal</span>
+            <h4 id="m4-month-title">Mes 1 · Línea Base Estable en Producción</h4>
+          </div>
+          <p id="m4-month-briefing"></p>
+        </div>
+
+        <div class="stats-strip stats-5">
+          <div class="stat-tile"><span>Longitud Texto</span><strong id="m4-tel-words">38 palabras</strong></div>
+          <div class="stat-tile"><span>Latencia p95</span><strong id="m4-tel-latency">160 ms</strong></div>
+          <div class="stat-tile stat-risk"><span>Indicador PSI</span><strong id="m4-tel-psi">0.04</strong></div>
+          <div class="stat-tile stat-accent"><span>Recall Activo</span><strong id="m4-tel-recall">84%</strong></div>
+          <div class="stat-tile"><span>Alertas P1/P2/P3</span><strong id="m4-tel-alerts">4 / 18 / 62</strong></div>
+        </div>
+
+        <div class="charts-dual">
+          <div class="chart-box">
+            <div class="chart-title">Distribución Referencia (Train) vs. Producción Actual</div>
+            <div id="m4-dist-svg" class="svg-host"></div>
+          </div>
+          <div class="chart-box">
+            <div class="chart-title">Evolución PSI (umbral crítico 0.20) y Latencia p95 (ms)</div>
+            <div id="m4-trend-svg" class="svg-host"></div>
+          </div>
+        </div>
+
+        <div class="month-decisions">
+          <h4>🎛️ Elige tu estrategia MLOps para este mes:</h4>
+          <div id="m4-month-choices" class="choice-stack"></div>
+          <div id="m4-month-feedback" class="feedback-box hidden"></div>
+          <div class="next-month-row">
+            <button id="btn-m4-next-month" class="btn btn-teal hidden" type="button">Avanzar al siguiente mes →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mission-footer">
+        <p class="footer-hint">Configura la política P1/P2/P3 y completa los 4 meses de guardia MLOps para generar tu Bitácora Analítica Reproducible.</p>
+        <button id="btn-m4-complete" class="btn btn-orange btn-lg" type="button">🏆 Finalizar Laboratorio y Ver Bitácora Imprimible</button>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         PANTALLA 5: CERTIFICACIÓN Y BITÁCORA ANALÍTICA IMPRIMIBLE
+         ================================================================== -->
+    <section id="screen-report" class="screen">
+      <div class="report-sheet" id="printable-report">
+        <div class="report-header">
+          <div class="report-brand">
+            <img src="assets/logo_fet.png" alt="Logo FET" class="report-logo" />
+            <div>
+              <div class="report-inst">Fundación Escuela Tecnológica de Neiva "Jesús Oviedo Pérez" — FET</div>
+              <h2>Bitácora Analítica Reproducible · Módulo 4: Análisis de Datos y ML</h2>
+              <div class="report-meta">
+                <span><strong>Estudiante:</strong> <span id="rep-student-name">Analista FET</span></span> ·
+                <span><strong>Docente:</strong> Jhon Gerardo Vera Feria</span> ·
+                <span><strong>Fecha:</strong> <span id="rep-date"></span></span>
+              </div>
+            </div>
+          </div>
+          <div class="report-score-box">
+            <span>Desempeño Global</span>
+            <strong id="rep-score">0 / 100</strong>
+            <em id="rep-rank">Aprendiz de Laboratorio</em>
+          </div>
+        </div>
+
+        <div class="stats-strip stats-4">
+          <div class="stat-tile"><span>Integridad Metodológica</span><strong id="rep-kpi-integrity">100%</strong></div>
+          <div class="stat-tile"><span>Cobertura / Recall</span><strong id="rep-kpi-recall">50%</strong></div>
+          <div class="stat-tile"><span>Salud Operativa</span><strong id="rep-kpi-health">90%</strong></div>
+          <div class="stat-tile"><span>Saldo de Riesgo</span><strong id="rep-kpi-budget">$100,000</strong></div>
+        </div>
+
+        <div class="report-grid-2">
+          <div class="card">
+            <h3>🕸️ Perfil de Competencias RAP1 (Ciclo Analítico)</h3>
+            <div id="rep-radar-svg" class="svg-host"></div>
+          </div>
+          <div class="card">
+            <h3>🏅 Insignias Técnicas Obtenidas</h3>
+            <div id="rep-badges-grid" class="badges-grid-report"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>📒 Bitácora Trazable de Decisiones (Insumo para A1, A2, A3 y Sustentación 8 min)</h3>
+          <div class="table-scroll">
+            <table class="logbook-table">
+              <thead>
+                <tr>
+                  <th>Misión / Fase</th>
+                  <th>Caso</th>
+                  <th>Decisión Técnica Registrada</th>
+                  <th>Hallazgo Cuantificado / Principio Curricular</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody id="rep-logbook-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="report-actions no-print">
+          <button id="btn-rep-print" class="btn btn-teal btn-lg" type="button">🖨️ Imprimir / Guardar Bitácora en PDF</button>
+          <button id="btn-rep-back" class="btn btn-outline" type="button">← Volver al Laboratorio</button>
+          <button id="btn-rep-restart" class="btn btn-red" type="button">↺ Reiniciar Todo</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="lab-footer no-print">
+    <span>ML Pipeline Lab · Prototipo Gamificado HTML5 Autocontenido · Especialización en Ciberseguridad FET</span>
+    <span>Módulo 4: Análisis de Datos y Machine Learning · Docente: Jhon Gerardo Vera Feria</span>
+  </footer>
+
+  <!-- Carga clásica de scripts para compatibilidad 100% offline / file:// -->
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

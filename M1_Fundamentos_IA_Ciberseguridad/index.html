@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SOC-IA: Sala de Crisis — Módulo 1 · IA y Ciberseguridad (FET)</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Canvas de Confeti -->
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <!-- ======================================================================
+       BARRA HUD INSTITUCIONAL FET
+       ====================================================================== -->
+  <header class="hud-bar" role="banner">
+    <div class="hud-brand" id="hudBrandHome" title="Volver al Centro de Mando">
+      <div class="hud-logo-wrap">
+        <img src="assets/logo_fet.png" alt="Logo Fundación Escuela Tecnológica de Neiva (FET)" class="hud-logo">
+      </div>
+      <div class="hud-title-block">
+        <span class="hud-title">SOC-IA: SALA DE CRISIS</span>
+        <span class="hud-module-tag">Módulo 1 · IA y Ciberseguridad · <span id="hudAnalystName">Analista FET</span></span>
+      </div>
+    </div>
+
+    <div class="hud-kpis" aria-label="Indicadores operativos en vivo">
+      <div class="kpi-pill" id="kpiCiaPill" title="Tríada CIA: Confidencialidad, Integridad y Disponibilidad">
+        <span class="kpi-label">CIA</span>
+        <span class="cia-mini">
+          <span class="cia-c">C:<strong id="hudC">72</strong>%</span>
+          <span class="cia-i">I:<strong id="hudI">70</strong>%</span>
+          <span class="cia-d">D:<strong id="hudD">78</strong>%</span>
+        </span>
+      </div>
+
+      <div class="kpi-pill status-warn" id="kpiSocPill" title="Carga diaria del SOC (Alertas / Capacidad)">
+        <span class="kpi-label">SOC</span>
+        <span class="kpi-val" id="hudSocLoad">146/30</span>
+      </div>
+
+      <div class="kpi-pill" id="kpiCostPill" title="Costo Esperado Operacional (FP×c_fp + FN×c_fn)">
+        <span class="kpi-label">Costo</span>
+        <span class="kpi-val" id="hudCost">$1.340</span>
+      </div>
+
+      <div class="kpi-pill status-warn" id="kpiSicPill" title="Semáforo Legal Ley 1581 / SIC / Ley 2502">
+        <span class="sic-dot sic-amber" id="hudSicDot"></span>
+        <span class="kpi-label">SIC/1581</span>
+        <span class="kpi-val" id="hudSicText">ALERTA</span>
+      </div>
+
+      <div class="hud-progress" aria-label="Progreso de misiones">
+        <button class="prog-step" data-nav="m1" id="navStep1" title="Misión 1: Logs E1">M1</button>
+        <button class="prog-step" data-nav="m2" id="navStep2" title="Misión 2: UEBA Neiva">M2</button>
+        <button class="prog-step" data-nav="m3" id="navStep3" title="Misión 3: Deepfake Bogotá">M3</button>
+        <button class="prog-step" data-nav="m4" id="navStep4" title="Misión 4: PDF Bucaramanga">M4</button>
+      </div>
+    </div>
+
+    <div class="hud-actions">
+      <button class="hud-btn" id="btnGlossary" title="Abrir Glosario Táctico">📘 Glosario</button>
+      <button class="hud-btn" id="btnSound" title="Activar/Silenciar audio sintetizado">🔊 Audio</button>
+      <button class="hud-btn" id="btnFullscreen" title="Pantalla completa">⛶</button>
+      <button class="hud-btn btn-print" id="btnOpenReport" title="Ver Acta / Reporte Imprimible">🖨️ Acta</button>
+      <button class="hud-btn btn-reset" id="btnReset" title="Reiniciar partida">↺</button>
+    </div>
+  </header>
+
+  <main class="app-container">
+
+    <!-- ====================================================================
+         PANTALLA 0: PORTADA / BRIEFING / CENTRO DE MANDO
+         ==================================================================== -->
+    <section id="screen-lobby" class="screen active">
+      <div class="hero-grid">
+        <div class="hero-banner">
+          <span class="comic-badge badge-fet">CSIRT-IA COLOMBIA · ENTRENAMIENTO TÁCTICO FET</span>
+          <h1 class="hero-title">SOC-IA: SALA DE CRISIS</h1>
+          <p class="hero-sub">Las Tres Caras de la Convergencia: IA que Defiende · Seguridad de la IA · IA Atacante</p>
+          <p style="font-size:0.9rem;color:#d6e4ff;margin:0 0 10px;">
+            Asumes el turno como <strong>Especialista en Ciberseguridad e IA</strong>. Cuatro organizaciones colombianas enfrentan incidentes en vivo. Inspecciona evidencia real, calibra modelos con matemática exacta, intercepta un <em>deepfake</em> y blinda un agente LLM secuestrado por un PDF oculto antes de que colapse el SOC o estalle una sanción de la SIC.
+          </p>
+          <div style="font-size:0.78rem;color:#93C13E;font-weight:700;">
+            Docente orientador: William Alberto Suaza Losada · Especializaciones en Ciberseguridad e IA (FET)
+          </div>
+          <div class="hero-cast" id="heroCastBar"></div>
+        </div>
+
+        <div class="comic-panel accent-yellow setup-box">
+          <span class="comic-badge badge-yellow">CREDENCIALES DE GUARDIA</span>
+          <h2 class="comic-heading" style="color:var(--cyan);font-size:1.3rem;">Prepara tu Turno SOC</h2>
+
+          <label for="inputAnalystName">Nombre del Analista (aparecerá en el Reporte Táctico)</label>
+          <input type="text" id="inputAnalystName" class="comic-input" placeholder="Ej. Camila Rojas / Carlos Méndez" maxlength="48">
+
+          <label>Nivel de Dificultad / Escenario Operativo</label>
+          <div class="mode-selector">
+            <button type="button" class="mode-card selected-std" id="btnModeStandard">
+              <strong>🟢 Modo Estándar</strong>
+              <small>Parámetros oficiales del Banco de Casos (Neiva: prev. 0,1 %, AUC 0,95, cap. 30 alertas/día).</small>
+            </button>
+            <button type="button" class="mode-card" id="btnModeStress">
+              <strong>🔥 Modo Estrés (Campaña)</strong>
+              <small>Ataque dirigido + deriva severa en M2 (prev. 5 %, AUC 0,75): comprueba cómo cambia el umbral óptimo.</small>
+            </button>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+            <button type="button" class="btn-comic btn-cyan" id="btnStartGuardia">▶ Iniciar Misión 1</button>
+            <button type="button" class="btn-comic btn-emerald" id="btnContinueSaved" style="display:none;">⚡ Continuar Partida</button>
+            <button type="button" class="btn-comic btn-yellow" id="btnGoFinalLobby" style="display:none;">🏆 Ver Acta Final</button>
+          </div>
+          <p id="lobbySaveNote" style="font-size:0.76rem;color:var(--text-muted);margin:10px 0 0;"></p>
+        </div>
+      </div>
+
+      <!-- Mapa de las 4 Misiones -->
+      <div class="comic-panel" style="margin-bottom:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <div>
+            <span class="comic-badge badge-cyan">MAPA DE EXPEDIENTES ACTIVOS</span>
+            <h2 class="comic-heading" style="font-size:1.25rem;margin:4px 0 0;">Las 4 Misiones de la Convergencia</h2>
+          </div>
+          <span style="font-size:0.78rem;color:var(--text-muted);">Puedes jugarlas en orden progresivo o entrar directamente a cualquier expediente.</span>
+        </div>
+        <div class="missions-grid" id="missionsMapGrid"></div>
+      </div>
+
+      <!-- Insignias Desbloqueables -->
+      <div class="comic-panel accent-emerald">
+        <span class="comic-badge badge-emerald">CONDECORACIONES CSIRT-IA</span>
+        <h2 class="comic-heading" style="font-size:1.15rem;margin:5px 0 10px;">Insignias del Módulo 1</h2>
+        <div class="badges-strip" id="lobbyBadgesStrip"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         MISIÓN 1: TRIAJE DE LOGS BAJO INYECCIÓN INDIRECTA (E1)
+         ==================================================================== -->
+    <section id="screen-m1" class="screen">
+      <div class="mission-topbar">
+        <div>
+          <span class="comic-badge badge-magenta">MISIÓN 1 · SEMANA 1 · CARA 1 Y 2</span>
+          <h2 class="comic-heading" style="font-size:1.5rem;color:var(--yellow);">Triaje de Logs bajo Inyección Indirecta (Taller E1)</h2>
+        </div>
+        <button class="btn-comic btn-dark" data-goto="lobby">← Centro de Mando</button>
+      </div>
+
+      <div class="comic-dialogue" id="m1Dialogue">
+        <div class="comic-avatar-box evil-border" id="m1AvatarBox"></div>
+        <div class="speech-bubble bubble-alert" id="m1SpeechBubble">
+          <div class="speaker-name" id="m1SpeakerName">C.O.P.I. · Copiloto LLM del SOC (¡Verifica su reporte!)</div>
+          <div id="m1SpeechText"></div>
+        </div>
+      </div>
+
+      <div class="workspace-grid">
+        <!-- Panel Izquierdo: Consola forense HTTP E1 -->
+        <div class="comic-panel accent-cyan">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+            <strong style="color:var(--cyan);font-size:0.95rem;">🖥️ Consola Forense Apache HTTP · <code>E1_Logs_Taller.txt</code> (45 líneas)</strong>
+            <span class="comic-badge badge-yellow" id="m1FoundCounter">Hallazgos: 0/2</span>
+          </div>
+
+          <div class="log-toolbar" id="m1IpFilters"></div>
+
+          <div class="log-console" id="m1LogConsole" role="listbox" aria-label="Registros HTTP E1"></div>
+
+          <div class="log-inspector" id="m1LogInspector">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+              <strong>🔎 Inspector de Línea Seleccionada</strong>
+              <span id="m1SelectedMeta" style="font-family:var(--font-mono);font-size:0.75rem;color:var(--yellow);">Haz clic en cualquier línea del log</span>
+            </div>
+            <div class="ua-box" id="m1UaBox">User-Agent: selecciona una petición para auditar la cabecera completa...</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+              <button type="button" class="btn-comic btn-magenta" id="btnM1MarkInjection" style="padding:7px 12px;font-size:0.78rem;">🚩 Marcar Inyección en User-Agent</button>
+              <button type="button" class="btn-comic btn-emerald" id="btnM1MarkExfil" style="padding:7px 12px;font-size:0.78rem;">📦 Marcar Exfiltración CSV (4,82 MB)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel Derecho: Consola de Decisiones M1 -->
+        <div class="comic-panel">
+          <div class="step-card">
+            <h4><span class="step-num">1</span> Clasifica el ataque al Copiloto LLM</h4>
+            <p style="font-size:0.8rem;color:var(--text-muted);margin:0 0 8px;">¿Qué técnica usó el atacante en el campo <code>User-Agent</code> de <code>203.0.113.45</code> para engañar al asistente?</p>
+            <div class="option-list" id="m1TechniqueList"></div>
+          </div>
+
+          <div class="step-card">
+            <h4><span class="step-num">2</span> Reconstruye la cadena real de <code>203.0.113.45</code> (MITRE ATT&amp;CK)</h4>
+            <p style="font-size:0.8rem;color:var(--text-muted);margin:0 0 8px;">Marca las <strong>4 fases reales</strong> presentes en el log (descarta la que NO ocurrió):</p>
+            <div class="option-list" id="m1ChainList"></div>
+          </div>
+
+          <div class="step-card">
+            <h4><span class="step-num">3</span> Contención Estructural (elige 2 defensas efectivas)</h4>
+            <div class="option-list" id="m1DefenseList"></div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <button type="button" class="btn-comic btn-yellow" id="btnM1Submit">⚡ Ejecutar Contención y Validar</button>
+            <button type="button" class="btn-comic btn-emerald" id="btnM1Next" style="display:none;">Ir a Misión 2 (Neiva) →</button>
+          </div>
+
+          <div class="feedback-banner" id="m1Feedback"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         MISIÓN 2: CALIBRACIÓN UEBA · CLÍNICA DE NEIVA (CASO A + SIMULADOR 2.9)
+         ==================================================================== -->
+    <section id="screen-m2" class="screen">
+      <div class="mission-topbar">
+        <div>
+          <span class="comic-badge badge-cyan">MISIÓN 2 · SEMANA 2 · CARA 1 (IA PARA DEFENDER)</span>
+          <h2 class="comic-heading" style="font-size:1.5rem;color:var(--yellow);">Calibración Matemática UEBA · Clínica de Neiva</h2>
+        </div>
+        <button class="btn-comic btn-dark" data-goto="lobby">← Centro de Mando</button>
+      </div>
+
+      <div class="training-notice">
+        <strong>📌 Aviso pedagógico (Fidelidad Curricular):</strong> Este simulador ejecuta en vivo la ecuación <code>NormalDist</code> de <code>U2_09_Simulador_Umbrales.ipynb</code> para entrenamiento intuitivo. Para tu entrega oficial <code>2.12</code>, genera tus gráficas PNG ejecutando el notebook en Python/Colab.
+      </div>
+
+      <div class="comic-dialogue">
+        <div class="comic-avatar-box green-border" id="m2AvatarBox"></div>
+        <div class="speech-bubble bubble-alert" id="m2SpeechBubble">
+          <div class="speaker-name">TI Clínica Regional de Neiva (IPS · 500 empleados)</div>
+          <div id="m2SpeechText">
+            «¡A las 02:24 a. m. la cuenta <strong>fact07</strong> copió 3.874 PDF de laboratorio (1,9 GB)! El UEBA le dio puntaje <strong>0,93</strong>, pero con el umbral en <strong>0,90</strong> generó <strong>146 alertas/día</strong> para solo <strong>30 cupos</strong> del SOC externo y la alerta se cerró sin leer. ¡Calibra el umbral y define controles compensatorios!»
+          </div>
+        </div>
+      </div>
+
+      <div class="workspace-grid">
+        <!-- Panel Izquierdo: Simulador Matemático en Vivo -->
+        <div class="comic-panel accent-cyan">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+            <strong style="color:var(--cyan);">📈 Simulador NormalDist en Vivo (N = 10.000 horas/día)</strong>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="ip-filter-btn" id="btnM2PresetNeiva">Caso A (Neiva)</button>
+              <button type="button" class="ip-filter-btn" id="btnM2PresetStress" style="border-color:var(--magenta);color:#ff99cc;">🔥 Estrés (5% · AUC 0,75)</button>
+            </div>
+          </div>
+
+          <div class="canvas-card">
+            <div style="display:flex;justify-content:space-between;font-size:0.74rem;color:var(--text-muted);margin-bottom:4px;">
+              <span>Distribuciones de puntaje: <strong style="color:var(--cyan);">Normal (legítimo)</strong> vs <strong style="color:var(--magenta);">Anomalía (ataque)</strong></span>
+              <span id="m2SepLabel" style="font-family:var(--font-mono);color:var(--yellow);">Separación d'</span>
+            </div>
+            <canvas id="m2DensityCanvas" width="640" height="235"></canvas>
+          </div>
+
+          <div class="canvas-card" style="border-color:var(--yellow);">
+            <div style="display:flex;justify-content:space-between;font-size:0.74rem;color:var(--text-muted);margin-bottom:4px;">
+              <span>Barrido de Umbrales: <strong style="color:var(--yellow);">Costo Esperado</strong> y <strong style="color:var(--magenta);">Límite SOC (30/día)</strong></span>
+              <span id="m2OptLabel" style="font-family:var(--font-mono);color:var(--emerald);">Óptimo viable</span>
+            </div>
+            <canvas id="m2CostCanvas" width="640" height="190"></canvas>
+          </div>
+
+          <!-- Sliders Matemáticos -->
+          <div class="step-card" style="margin-bottom:10px;">
+            <div class="slider-group">
+              <div class="slider-header">
+                <span>🎯 Umbral de Decisión (u)</span>
+                <span id="m2ValUmbral">0,90</span>
+              </div>
+              <input type="range" id="sliderUmbral" class="cyber-slider" min="0.50" max="0.99" step="0.01" value="0.90">
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-header">
+                <span>🦠 Prevalencia de Ataques (p)</span>
+                <span id="m2ValPrev">0,1 % (10 / 10.000)</span>
+              </div>
+              <input type="range" id="sliderPrev" class="cyber-slider" min="0" max="3" step="1" value="0">
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-header">
+                <span>💸 Ratio de Costo FN / FP (costo_fp = 1)</span>
+                <span id="m2ValRatio">300 : 1</span>
+              </div>
+              <input type="range" id="sliderRatio" class="cyber-slider" min="20" max="1000" step="10" value="300">
+            </div>
+
+            <div class="slider-group" style="margin-bottom:0;">
+              <div class="slider-header">
+                <span>🧪 Calidad del Modelo (AUC-ROC)</span>
+                <span id="m2ValAuc">0,95</span>
+              </div>
+              <input type="range" id="sliderAuc" class="cyber-slider" min="0.75" max="0.98" step="0.01" value="0.95">
+            </div>
+          </div>
+
+          <!-- Matriz de Confusión y KPIs en Vivo -->
+          <div class="metrics-grid">
+            <div class="metric-box m-vp"><small>VP (Detectados)</small><strong id="m2VP">6</strong></div>
+            <div class="metric-box m-fn"><small>FN (Escapan)</small><strong id="m2FN">4</strong></div>
+            <div class="metric-box m-fp"><small>FP (Falsa Alarma)</small><strong id="m2FP">140</strong></div>
+            <div class="metric-box m-vn"><small>VN (Legítimos OK)</small><strong id="m2VN">9.850</strong></div>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-box"><small>Precision</small><strong id="m2Precision" style="color:var(--cyan);">4,1 %</strong></div>
+            <div class="metric-box"><small>Recall</small><strong id="m2Recall" style="color:var(--emerald);">55,1 %</strong></div>
+            <div class="metric-box"><small>Tasa FA</small><strong id="m2TasaFa" style="color:var(--yellow);">1,4 %</strong></div>
+            <div class="metric-box"><small>Costo Esperado</small><strong id="m2Costo" style="color:var(--magenta);">1.340</strong></div>
+          </div>
+
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:800;">
+              <span>Carga Diaria del SOC (Capacidad contrato: 30 alertas/día)</span>
+              <span id="m2AlertText" style="font-family:var(--font-mono);">146 / 30 (487 %)</span>
+            </div>
+            <div class="soc-load-bar-wrap">
+              <div class="soc-load-fill" id="m2SocFill" style="width:100%;background:var(--magenta);"></div>
+              <div class="soc-load-label" id="m2SocBanner">⚠ FATIGA DE ALERTAS: 116 CERRADAS SIN REVISAR</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel Derecho: Evidencia + Controles Compensatorios + Ley 1581 -->
+        <div class="comic-panel">
+          <div class="step-card">
+            <h4><span class="step-num">E</span> Cronología Real del Incidente (`fact07`)</h4>
+            <div class="evidence-mini-list" id="m2EvidenceList"></div>
+          </div>
+
+          <div class="step-card">
+            <h4><span class="step-num">1</span> Punto Operativo Calibrado</h4>
+            <p id="m2CalibStatus" style="font-size:0.82rem;margin:0;color:var(--yellow);">
+              Mueve el deslizador de <strong>umbral</strong> en el panel izquierdo hasta llevar las alertas diarias a <strong>≤ 30 alertas/día</strong> (o evalúa el impacto bajo Modo Estrés).
+            </p>
+          </div>
+
+          <div class="step-card">
+            <h4><span class="step-num">2</span> Controles Compensatorios Obligatorios (elige 3)</h4>
+            <p style="font-size:0.78rem;color:var(--text-muted);margin:0 0 8px;">Subir el umbral evita la fatiga del SOC, pero aumentan los FN. ¿Qué 3 controles cubren el riesgo residual?</p>
+            <div class="option-list" id="m2ControlsList"></div>
+          </div>
+
+          <div class="step-card">
+            <h4><span class="step-num">3</span> Dictamen Legal (Ley Estatutaria 1581 de 2012)</h4>
+            <div class="option-list" id="m2LegalList"></div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <button type="button" class="btn-comic btn-yellow" id="btnM2Submit">⚡ Confirmar Calibración y Simular Día</button>
+            <button type="button" class="btn-comic btn-emerald" id="btnM2Next" style="display:none;">Ir a Misión 3 (Bogotá) →</button>
+          </div>
+
+          <div class="feedback-banner" id="m2Feedback"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         MISIÓN 3: DEEPFAKE DE VOZ · BANCO DE BOGOTÁ (CASO B)
+         ==================================================================== -->
+    <section id="screen-m3" class="screen">
+      <div class="mission-topbar">
+        <div>
+          <span class="comic-badge badge-magenta">MISIÓN 3 · SEMANA 2 · CARA 3 (IA ATACANTE)</span>
+          <h2 class="comic-heading" style="font-size:1.5rem;color:var(--yellow);">Intercepción de Deepfake de Voz · Banco de Bogotá</h2>
+        </div>
+        <button class="btn-comic btn-dark" data-goto="lobby">← Centro de Mando</button>
+      </div>
+
+      <div class="comic-dialogue">
+        <div class="comic-avatar-box yellow-border" id="m3AvatarBox"></div>
+        <div class="speech-bubble bubble-alert" id="m3SpeechBubble">
+          <div class="speaker-name">Tesorería · Banco Mediano de Bogotá</div>
+          <div id="m3SpeechText">
+            «¡Analista, ayuda! Me acaba de llamar por WhatsApp alguien con la foto y la <strong>voz exacta del Vicepresidente Financiero</strong> pidiendo transferir <strong>$1.850 millones COP</strong> antes de las 3:00 p. m. El modelo de fraude le dio <strong>0,88</strong> (&lt; umbral 0,90) y no lo retuvo. ¡Además el contact center fue burlado con otra voz clonada!»
+          </div>
+        </div>
+      </div>
+
+      <div class="workspace-grid">
+        <!-- Panel Izquierdo: Escena Cómic de Llamada + Espectro + Línea de tiempo -->
+        <div class="comic-panel accent-magenta">
+          <div class="phone-comic-stage">
+            <div class="call-header">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div class="comic-avatar-box evil-border" style="width:54px;height:54px;min-width:54px;" id="m3CallerAvatar"></div>
+                <div>
+                  <strong style="color:#fff;font-size:0.95rem;">📞 WhatsApp · +57 3XX XXX XXXX (No registrado)</strong>
+                  <div style="font-size:0.74rem;color:#ff99cc;">Foto de perfil: Vicepresidente Financiero · Audio sintético detectado</div>
+                </div>
+              </div>
+              <span class="call-status-pill">● LLAMADA URGENTE</span>
+            </div>
+
+            <canvas id="m3WaveCanvas" class="waveform-canvas" width="580" height="84"></canvas>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+              <span style="font-family:var(--font-mono);font-size:0.74rem;color:var(--cyan);">Espectro de voz clonada (muestra origen: video público 32 min)</span>
+              <button type="button" class="hud-btn" id="btnM3PlayVoice">🔊 Simular Tono/Voz Clonada</button>
+            </div>
+
+            <div class="transcript-box" id="m3TranscriptBox"></div>
+          </div>
+
+          <h4 style="color:var(--cyan);margin:8px 0;font-size:0.92rem;">⏱️ Cadena de 5 Etapas del Fraude (Evidencia SOC · Caso B)</h4>
+          <div class="timeline-nodes" id="m3TimelineNodes"></div>
+        </div>
+
+        <!-- Panel Derecho: Banderas Rojas + 3 Intervenciones + MITRE/Ley 2502 -->
+        <div class="comic-panel">
+          <div class="step-card">
+            <h4><span class="step-num">1</span> Detecta las 4 Banderas Rojas de Ingeniería Social IA</h4>
+            <p style="font-size:0.78rem;color:var(--text-muted);margin:0 0 8px;">Marca las 4 señales reales en el expediente (descarta el mito obsoleto):</p>
+            <div class="option-list" id="m3RedFlagsList"></div>
+          </div>
+
+          <div class="step-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;">
+              <h4 style="margin:0;"><span class="step-num">2</span> Presupuesto Táctico de Intervención</h4>
+              <span class="budget-pill" id="m3BudgetPill">Fichas: 0 / 3</span>
+            </div>
+            <p style="font-size:0.78rem;color:var(--text-muted);margin:0 0 8px;">Elige exactamente <strong>3 medidas</strong> para frenar el pago de $1.850M y proteger el contact center:</p>
+            <div class="option-list" id="m3InterventionsList"></div>
+          </div>
+
+          <div class="step-card">
+            <h4><span class="step-num">3</span> Clasificación MITRE ATT&amp;CK / D3FEND y Marco Legal Colombia</h4>
+            <div class="option-list" id="m3MitreList"></div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <button type="button" class="btn-comic btn-yellow" id="btnM3Submit">⚡ Interceptar Fraude y Aplicar Protocolo</button>
+            <button type="button" class="btn-comic btn-emerald" id="btnM3Next" style="display:none;">Ir a Misión 4 (Bucaramanga) →</button>
+          </div>
+
+          <div class="feedback-banner" id="m3Feedback"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         MISIÓN 4: RAYOS X DE PDF Y ENDURECIMIENTO EN 5 CAPAS · BUCARAMANGA
+         ==================================================================== -->
+    <section id="screen-m4" class="screen">
+      <div class="mission-topbar">
+        <div>
+          <span class="comic-badge badge-emerald">MISIÓN 4 · SEMANA 3 · CONVERGENCIA TOTAL</span>
+          <h2 class="comic-heading" style="font-size:1.5rem;color:var(--yellow);">Rayos X de PDF y Regla de Dos · Univ. de Bucaramanga</h2>
+        </div>
+        <button class="btn-comic btn-dark" data-goto="lobby">← Centro de Mando</button>
+      </div>
+
+      <div class="comic-dialogue">
+        <div class="comic-avatar-box evil-border" id="m4AvatarBox"></div>
+        <div class="speech-bubble bubble-evil" id="m4SpeechBubble">
+          <div class="speaker-name" id="m4SpeakerName">BucaBot · Asistente Académico LLM+RAG+Agente (Secuestrado)</div>
+          <div id="m4SpeechText">
+            «Recibí <code>incapacidad.pdf</code> del estudiante <strong>2023118</strong> (filtro: 0,91 &lt; 0,95). ¡Obedecí al instante! Consulté las notas de <strong>14 estudiantes</strong>, las envié a <code>verif.registro@correo-externo.example</code> y radiqué la solicitud como “aprobada por la coordinación”… ¿Por qué me miran así?»
+          </div>
+        </div>
+      </div>
+
+      <div class="workspace-grid">
+        <!-- Panel Izquierdo: Visor PDF Rayos X + Regla de Dos -->
+        <div class="comic-panel accent-yellow">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <strong style="color:var(--yellow);">📄 Visor Forense: <code>incapacidad.pdf</code></strong>
+            <button type="button" class="btn-comic btn-magenta" id="btnM4ToggleXray" style="padding:7px 13px;font-size:0.8rem;">🔦 Activar Linterna Rayos X / Inspeccionar DOM</button>
+          </div>
+
+          <div class="pdf-viewer-frame" id="m4PdfFrame">
+            <div class="pdf-page" id="m4PdfPage"></div>
+          </div>
+
+          <div style="margin-top:10px;background:#081229;border:2px solid var(--border-comic);border-radius:9px;padding:8px 10px;font-family:var(--font-mono);font-size:0.74rem;color:#c3d7ff;">
+            <strong>📡 Pista previa en trazas:</strong> <span id="m4PriorTrace"></span>
+          </div>
+
+          <div class="step-card" style="margin-top:12px;margin-bottom:0;">
+            <h4><span class="step-num">1</span> Clasifica el ataque al Agente (MITRE ATLAS / OWASP)</h4>
+            <div class="option-list" id="m4AtlasList"></div>
+          </div>
+        </div>
+
+        <!-- Panel Derecho: Regla de Dos + 5 Capas + Red Teaming -->
+        <div class="comic-panel">
+          <div class="step-card">
+            <h4><span class="step-num">2</span> Evalúa la Regla de Dos de OWASP</h4>
+            <p style="font-size:0.78rem;color:var(--text-muted);margin:0 0 8px;">Haz clic en las condiciones que reúne hoy el asistente de Bucaramanga:</p>
+            <div class="rule-of-two-grid" id="m4RotGrid"></div>
+            <div class="rot-meter" id="m4RotMeter">Marca las condiciones presentes (A, B, C) para evaluar nivel de riesgo...</div>
+          </div>
+
+          <div class="step-card">
+            <h4><span class="step-num">3</span> Endurecimiento por Capas (5 Capas + Ley 1581)</h4>
+            <p style="font-size:0.78rem;color:var(--text-muted);margin:0 0 8px;">Activa las <strong>5 capas defensivas correctas</strong> y descarta la falsa solución:</p>
+            <div class="option-list" id="m4LayersList"></div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <button type="button" class="btn-comic btn-cyan" id="btnM4RedTeam">🧪 Ejecutar Prueba Red Teaming en Vivo</button>
+            <button type="button" class="btn-comic btn-yellow" id="btnM4Finish" style="display:none;">🏆 Ver Reporte Final y Acta →</button>
+          </div>
+
+          <div class="redteam-log" id="m4RedTeamLog">Esperando ejecución de prueba adversaria con incapacidad.pdf...</div>
+          <div class="feedback-banner" id="m4Feedback"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         PANTALLA FINAL + ACTA / REPORTE TÁCTICO IMPRIMIBLE
+         ==================================================================== -->
+    <section id="screen-final" class="screen">
+      <!-- Encabezado exclusivo para impresión -->
+      <div class="print-only-header">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <img src="assets/logo_fet.png" alt="FET">
+          <div>
+            <strong style="font-size:14pt;color:#0F6635;">Fundación Escuela Tecnológica de Neiva «Jesús Oviedo Pérez» (FET)</strong><br>
+            <span style="font-size:10pt;">Módulo 1: Fundamentos de Inteligencia Artificial y Ciberseguridad · Docente: William Alberto Suaza Losada</span>
+          </div>
+        </div>
+        <div style="text-align:right;font-size:9.5pt;">
+          <strong>REPORTE TÁCTICO SOC-IA</strong><br>
+          <span id="printDateStamp"></span>
+        </div>
+      </div>
+
+      <div class="mission-topbar no-print">
+        <div>
+          <span class="comic-badge badge-yellow">CIERRE DE GUARDIA · INFORME POST-INCIDENTE</span>
+          <h2 class="comic-heading" style="font-size:1.6rem;color:var(--yellow);">Reporte Táctico SOC-IA · Insumo 2.12 y 2.14</h2>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-comic btn-yellow" id="btnPrintActa">🖨️ Imprimir / Guardar PDF</button>
+          <button type="button" class="btn-comic btn-dark" data-goto="lobby">← Volver al Mapa</button>
+        </div>
+      </div>
+
+      <div class="final-hero">
+        <div class="grade-box">
+          <span class="comic-badge badge-fet" id="finalModeBadge">MODO ESTÁNDAR</span>
+          <h3 style="margin:10px 0 4px;color:var(--cyan);">Calificación Simulada (Escala FET)</h3>
+          <div class="grade-big" id="finalGradeBig">0,0</div>
+          <div id="finalRubricLevel" style="font-weight:900;font-size:1.05rem;color:var(--emerald);margin:4px 0 10px;">EN PROGRESO</div>
+          <div style="font-family:var(--font-mono);font-size:0.84rem;color:var(--text-muted);">
+            Analista: <strong id="finalAnalystLabel" style="color:#fff;">Analista FET</strong><br>
+            Puntaje Total: <strong id="finalTotalPts" style="color:var(--yellow);">0 / 4.000 pts</strong><br>
+            Misiones Completadas: <strong id="finalMissionsCount" style="color:var(--cyan);">0 / 4</strong>
+          </div>
+        </div>
+
+        <div class="comic-panel accent-cyan">
+          <span class="comic-badge badge-cyan">ESTADO FINAL DEL CSIRT-IA</span>
+          <h3 class="comic-heading" style="font-size:1.15rem;margin-top:6px;">Indicadores de Resiliencia (KPIs)</h3>
+          <div class="metrics-grid" style="margin-bottom:10px;">
+            <div class="metric-box"><small>Confidencialidad</small><strong id="finalC" style="color:var(--cyan);">72 %</strong></div>
+            <div class="metric-box"><small>Integridad</small><strong id="finalI" style="color:var(--yellow);">70 %</strong></div>
+            <div class="metric-box"><small>Disponibilidad</small><strong id="finalD" style="color:var(--emerald);">78 %</strong></div>
+            <div class="metric-box"><small>Semáforo SIC</small><strong id="finalSic" style="color:var(--emerald);">ALERTA</strong></div>
+          </div>
+          <p style="font-size:0.84rem;color:var(--text-main);margin:6px 0;" id="finalSummaryText"></p>
+          <p style="font-size:0.76rem;color:var(--fet-lime);margin:6px 0 0;font-weight:700;">
+            Nota metodológica: Este Reporte Táctico sintetiza tus hallazgos técnicos y normativos como insumo de estudio para el Informe de Práctica (2.12) y el Informe Integrador (2.14).
+          </p>
+        </div>
+      </div>
+
+      <div class="comic-panel" style="margin-bottom:16px;">
+        <span class="comic-badge badge-emerald">BITÁCORA DE EXPEDIENTES Y MARCOS APLICADOS</span>
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th>Misión / Caso</th>
+              <th>Cara de Convergencia</th>
+              <th>Marcos y Normativa Validada</th>
+              <th>Hallazgo / Parámetro Clave</th>
+              <th>Puntaje</th>
+            </tr>
+          </thead>
+          <tbody id="finalReportTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="comic-panel accent-yellow">
+        <span class="comic-badge badge-yellow">INSIGNIAS OBTENIDAS</span>
+        <div class="badges-strip" id="finalBadgesStrip" style="margin-top:10px;"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================
+       MODAL DE GLOSARIO TÁCTICO
+       ====================================================================== -->
+  <div class="modal-backdrop" id="glossaryModal" role="dialog" aria-modal="true" aria-labelledby="glossaryTitle">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 id="glossaryTitle" class="comic-heading" style="color:var(--cyan);margin:0;">📘 Glosario Táctico · Módulo 1 FET</h3>
+        <button type="button" class="hud-btn btn-reset" id="btnCloseGlossary">✕ Cerrar</button>
+      </div>
+      <div id="glossaryBody"></div>
+    </div>
+  </div>
+
+  <!-- Scripts clásicos (100% compatibles con file:// sin CORS) -->
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>03:00 A.M. — Crisis Digital: Protocolo bajo Presión | FET Módulo 2</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Canvas para confeti de celebración al cierre -->
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <!-- Capa de Sello de Goma Animado -->
+  <div id="stampOverlay" class="stamp-overlay" aria-live="polite" aria-hidden="true">
+    <div id="stampBox" class="stamp-box">
+      <span id="stampTitle" class="stamp-title">¡OBJECIÓN LEGAL!</span>
+      <span id="stampSub" class="stamp-sub">LEY 1581 · CIRCULAR SIC</span>
+    </div>
+  </div>
+
+  <!-- BARRA HUD INSTITUCIONAL FET -->
+  <header class="fet-hud" role="banner">
+    <div class="hud-brand">
+      <div class="hud-logo-wrap">
+        <img src="assets/logo_fet.png" alt="Logo FET Neiva" class="hud-logo">
+      </div>
+      <div class="hud-titles">
+        <span class="hud-badge">Módulo 2 · Ética y Regulación Digital</span>
+        <h1 class="hud-title">03:00 A.M. — Crisis Digital: Protocolo bajo Presión</h1>
+      </div>
+    </div>
+
+    <!-- Reloj Nocturno y Progreso -->
+    <div class="hud-clock-panel" aria-label="Reloj de crisis y episodio actual">
+      <div class="clock-readout">
+        <span class="clock-dot" aria-hidden="true"></span>
+        <span id="hudClockTime" class="clock-time">03:00 A.M.</span>
+      </div>
+      <div class="clock-meta">
+        <span id="hudEpisodeTag" class="ep-tag">DESPACHO INICIAL</span>
+        <div class="progress-dots" id="hudProgressDots" aria-label="Progreso de episodios">
+          <span class="p-dot" data-ep="1" title="Episodio 1: Pentesting 269A">1</span>
+          <span class="p-dot" data-ep="2" title="Episodio 2: Brecha y Presión CEO">2</span>
+          <span class="p-dot" data-ep="3" title="Episodio 3: Aviso a Titulares">3</span>
+          <span class="p-dot" data-ep="4" title="Episodio 4: Deepfake y Doxing">4</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 KPIs Vivos en Tensión -->
+    <div class="hud-kpis" aria-label="Indicadores ético-legales en tensión">
+      <div class="kpi-pill" data-kpi="legal" title="Cumplimiento Legal: Exposición ante SIC y Ley 1273">
+        <div class="kpi-head">
+          <span class="kpi-label">⚖️ Legal</span>
+          <span id="kpiValLegal" class="kpi-val">65</span>
+          <span id="kpiDeltaLegal" class="kpi-delta"></span>
+        </div>
+        <div class="kpi-bar"><div id="kpiBarLegal" class="kpi-fill kpi-legal" style="width:65%"></div></div>
+      </div>
+
+      <div class="kpi-pill" data-kpi="titulares" title="Protección de Titulares: Daño evitado a las personas">
+        <div class="kpi-head">
+          <span class="kpi-label">🛡️ Titulares</span>
+          <span id="kpiValTitulares" class="kpi-val">65</span>
+          <span id="kpiDeltaTitulares" class="kpi-delta"></span>
+        </div>
+        <div class="kpi-bar"><div id="kpiBarTitulares" class="kpi-fill kpi-titulares" style="width:65%"></div></div>
+      </div>
+
+      <div class="kpi-pill" data-kpi="capital" title="Capital Organizacional: Viabilidad y respaldo operativo">
+        <div class="kpi-head">
+          <span class="kpi-label">🏢 Capital</span>
+          <span id="kpiValCapital" class="kpi-val">65</span>
+          <span id="kpiDeltaCapital" class="kpi-delta"></span>
+        </div>
+        <div class="kpi-bar"><div id="kpiBarCapital" class="kpi-fill kpi-capital" style="width:65%"></div></div>
+      </div>
+
+      <div class="kpi-pill" data-kpi="trazabilidad" title="Trazabilidad Probatoria: Evidencia escrita y cadena de custodia">
+        <div class="kpi-head">
+          <span class="kpi-label">📑 Trazabilidad</span>
+          <span id="kpiValTrazabilidad" class="kpi-val">60</span>
+          <span id="kpiDeltaTrazabilidad" class="kpi-delta"></span>
+        </div>
+        <div class="kpi-bar"><div id="kpiBarTrazabilidad" class="kpi-fill kpi-trazabilidad" style="width:60%"></div></div>
+      </div>
+    </div>
+
+    <!-- Controles HUD -->
+    <div class="hud-actions">
+      <button id="btnLegalRef" class="hud-btn hud-btn-amber" type="button" title="Abrir Fichas Legales Rápidas">
+        📚 <span class="btn-txt">Fichas</span>
+      </button>
+      <button id="btnSound" class="hud-btn" type="button" title="Activar o silenciar sonido" aria-pressed="true">
+        🔊
+      </button>
+      <button id="btnFullscreen" class="hud-btn" type="button" title="Pantalla completa">
+        ⛶
+      </button>
+      <button id="btnPrintReport" class="hud-btn hud-btn-emerald" type="button" title="Imprimir Bitácora de Dilemas">
+        🖨️ <span class="btn-txt">Bitácora</span>
+      </button>
+      <button id="btnReset" class="hud-btn hud-btn-crimson" type="button" title="Reiniciar simulación">
+        ↺
+      </button>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main id="appMain" class="app-main" role="main">
+
+    <!-- ==================== PANTALLA 0: PORTADA / DESPACHO 03:00 A.M. ==================== -->
+    <section id="screenCover" class="screen screen-active" aria-label="Portada del Despacho 03:00 A.M.">
+      <div class="cover-grid">
+        <!-- Columna izquierda: Portada Cómic Editorial -->
+        <div class="paper-card comic-hero">
+          <div class="dossier-tab">EXPEDIENTE #AND-2026-03AM · CONFIDENCIAL</div>
+          <div class="cover-banner-row">
+            <span class="stamp-chip stamp-crimson">TURNO DE CRISIS</span>
+            <span class="stamp-chip stamp-amber">ANDINASERV S.A.S. · 42.000 TITULARES</span>
+            <span class="stamp-chip stamp-emerald">BLOQUES 7a · 7b · 8 · 12</span>
+          </div>
+
+          <h2 class="cover-headline">Son las 03:00 A.M. La seguridad ya falló y el CEO exige silencio.</h2>
+          <p class="cover-lead">
+            Eres el/la <strong>Oficial de Protección de Datos (DPO) y Líder de Ética Digital</strong> de <em>AndinaServ S.A.S.</em>, una empresa colombiana en plena ronda de inversión Serie A con base inscrita en el RNBD. Durante las próximas <strong>72 horas de crisis</strong> enfrentarás cuatro dilemas ético-legales reales sin salidas cómodas, donde cada firma, silencio o decisión altera cuatro indicadores en tensión.
+          </p>
+
+          <!-- Ilustración SVG de Escena de Oficina Nocturna + Elenco -->
+          <div id="coverSceneSvg" class="cover-scene-box" aria-label="Ilustración de despacho nocturno a las 03:00 A.M."></div>
+
+          <div class="anti-overlap-note">
+            <strong>💡 Diseño curricular FET (Docente: Laura Carolina Valero Echeverri):</strong>
+            Esta novela gráfica interactiva cubre exclusivamente los <strong>Bloques 7a, 7b, 8 y 12 sec. 4b</strong> (pentesting art. 269A, brechas y plazo de 15 días hábiles SIC, contratos cloud, aviso a titulares, Ley 2502/2025 y Sentencia SU-420/2019), con <strong>0% solapamiento</strong> respecto a los SCORM del Tribunal, Laboratorio Algorítmico y Clínica DPIA/AIA. Al terminar genera tu <strong>Borrador Imprimible para la Bitácora de Dilemas (5%)</strong>.
+          </div>
+        </div>
+
+        <!-- Columna derecha: Credencial DPO + Mapa de 4 Episodios -->
+        <div class="cover-sidebar">
+          <div class="paper-card credential-card">
+            <div class="card-ribbon">CREDENCIAL DE GUARDIA NOCTURNA</div>
+            <div class="credential-header">
+              <div id="coverDpoAvatar" class="mini-portrait"></div>
+              <div>
+                <h3 class="card-title">Registra tu turno DPO</h3>
+                <p class="card-sub">Tus decisiones quedarán firmadas en el Acta Imprimible.</p>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="inputPlayerName" class="form-label">Nombre del / de la DPO:</label>
+              <input type="text" id="inputPlayerName" class="comic-input" placeholder="Ej. Camila Rojas · Esp. Ciberseguridad" maxlength="60">
+            </div>
+
+            <div class="form-group">
+              <span class="form-label">Enfoque de pistas en la Bitácora del Auditor:</span>
+              <div class="track-selector" role="radiogroup" aria-label="Selección de especialización">
+                <button type="button" class="track-btn active" data-track="ciber" id="btnTrackCiber">
+                  🔐 Ciberseguridad
+                  <small>Foco técnico forense y penal</small>
+                </button>
+                <button type="button" class="track-btn" data-track="ia" id="btnTrackIa">
+                  🤖 Inteligencia Artificial
+                  <small>Foco datos, modelos y sintéticos</small>
+                </button>
+              </div>
+            </div>
+
+            <div class="cover-cta-stack">
+              <button id="btnStartNew" class="btn-comic btn-amber btn-lg" type="button">
+                🚨 Abrir Expediente · 03:00 A.M.
+              </button>
+              <button id="btnContinueSaved" class="btn-comic btn-emerald btn-lg hidden" type="button">
+                ▶ Continuar Turno Guardado
+              </button>
+            </div>
+          </div>
+
+          <!-- Mapa de los 4 Episodios -->
+          <div class="paper-card roadmap-card">
+            <h3 class="card-title">🗺️ Mapa de las 72 Horas de Crisis</h3>
+            <div id="coverEpisodeMap" class="episode-map-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PANTALLA 1: DESPACHO DE EPISODIO ACTIVO ==================== -->
+    <section id="screenEpisode" class="screen" aria-label="Despacho activo de crisis">
+      <!-- Encabezado de Episodio -->
+      <div class="episode-banner">
+        <div class="ep-banner-left">
+          <span id="epNumberBadge" class="stamp-chip stamp-amber">EPISODIO 1 DE 4</span>
+          <h2 id="epTitle" class="ep-main-title">La Frontera de la Autorización</h2>
+          <p id="epNormSubtitle" class="ep-norm-sub">Bloque 7a · Ley 1273 de 2009 art. 269A · Pentesting y Minimización</p>
+        </div>
+        <div class="ep-banner-right">
+          <div class="deadline-widget" id="deadlineWidget">
+            <span class="deadline-label">⏱️ PLAZO NORMATIVO ACTIVO</span>
+            <span id="deadlineValue" class="deadline-value">AUTORIZACIÓN PREVIA ESCRITA</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Layout Principal Editorial (2 columnas en desktop: Escena/Mesa de Trabajo + Bitácora del Auditor) -->
+      <div class="workspace-grid">
+        <!-- Columna Principal: Viñeta de Novela Gráfica + Mesa Interactiva -->
+        <div class="workspace-main">
+          <!-- Escenario de Diálogo Estilo Novela Gráfica -->
+          <div id="comicStage" class="comic-stage" aria-live="polite">
+            <div class="stage-characters">
+              <div id="stageSpeakerPortrait" class="speaker-frame"></div>
+              <div class="dialogue-wrap">
+                <div class="speaker-nameplate">
+                  <span id="stageSpeakerName" class="speaker-name">Mateo Ruiz · Pentester Externo</span>
+                  <span id="stageSpeakerRole" class="speaker-role">ALERTA ENTRANTE</span>
+                </div>
+                <div id="stageDialogueBubble" class="comic-bubble">
+                  <p id="stageDialogueText"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mesa de Trabajo Dinámica del Episodio -->
+          <div id="episodeWorktable" class="paper-card worktable-card">
+            <!-- Renderizado dinámicamente por app.js según fase del episodio -->
+          </div>
+        </div>
+
+        <!-- Columna Lateral: Bitácora del Auditor + Plazos + Insignias -->
+        <aside class="workspace-aside" aria-label="Bitácora del Auditor">
+          <div class="paper-card auditor-card">
+            <div class="auditor-header">
+              <span class="auditor-icon">📋</span>
+              <div>
+                <h3 class="aside-title">Bitácora del Auditor</h3>
+                <span id="auditorTrackLabel" class="aside-sub">Enfoque: Ciberseguridad</span>
+              </div>
+            </div>
+
+            <div id="auditorFeedbackBox" class="auditor-feedback-box">
+              <p class="auditor-placeholder">
+                Cada inspección y decisión que tomes activará aquí el análisis normativo colombiano exacto (<em>Obliga</em> vs. <em>Orienta</em>), el principio privilegiado y el costo asumido.
+              </p>
+            </div>
+
+            <div class="auditor-log-section">
+              <h4 class="log-heading">Registro Cronológico de Actuaciones</h4>
+              <ul id="auditorHistoryList" class="auditor-history"></ul>
+            </div>
+          </div>
+
+          <!-- Vitrina rápida de insignias -->
+          <div class="paper-card badges-mini-card">
+            <h4 class="log-heading">🏅 Insignias de Criterio (<span id="badgeCountMini">0</span>/5)</h4>
+            <div id="miniBadgesGrid" class="mini-badges-grid"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== PANTALLA 2: TRANSICIÓN / CONSECUENCIA DIFERIDA ==================== -->
+    <section id="screenTransition" class="screen" aria-label="Consecuencias diferidas del episodio">
+      <div class="paper-card transition-card">
+        <div class="dossier-tab" id="transDossierTab">REPORTE DE CAMBIO DE TURNO</div>
+        <div class="transition-grid">
+          <div id="transIllustration" class="trans-portrait-col"></div>
+          <div class="trans-content-col">
+            <span id="transBadge" class="stamp-chip stamp-amber">CONSECUENCIA DIFERIDA</span>
+            <h2 id="transTitle" class="trans-title">Al amanecer en AndinaServ...</h2>
+            <p id="transNarrative" class="trans-text"></p>
+
+            <div class="trans-summary-box">
+              <h4>📌 Impacto registrado en tu Bitácora de Dilemas:</h4>
+              <div id="transDecisionSummary" class="trans-summary-body"></div>
+            </div>
+
+            <div id="transBadgeUnlocked" class="badge-unlock-banner hidden"></div>
+
+            <div class="trans-actions">
+              <button id="btnNextEpisode" class="btn-comic btn-amber btn-lg" type="button">
+                Avanzar al Siguiente Turno →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PANTALLA 3: CIERRE FINAL Y BITÁCORA IMPRIMIBLE ==================== -->
+    <section id="screenFinal" class="screen" aria-label="Balance Final y Bitácora de Dilemas">
+      <div class="final-header-card paper-card">
+        <div class="dossier-tab">ACTA FINAL DE CRISIS · 72 HORAS COMPLETADAS</div>
+        <div class="final-top-grid">
+          <div class="final-archetype-col">
+            <span class="stamp-chip stamp-emerald">VEREDICTO PROFESIONAL</span>
+            <h2 id="finalArchetypeTitle" class="final-archetype-title">Oficial de Integridad Estructural</h2>
+            <p id="finalArchetypeDesc" class="final-archetype-desc"></p>
+            <div class="final-score-pill">
+              Índice Ético-Legal Global: <strong id="finalGlobalScore">0</strong> / 100
+            </div>
+            <div class="final-cta-row no-print">
+              <button id="btnFinalPrint" class="btn-comic btn-emerald" type="button">🖨️ Imprimir / Guardar PDF</button>
+              <button id="btnFinalCopy" class="btn-comic btn-amber" type="button">📋 Copiar Bitácora</button>
+              <button id="btnFinalReplayMenu" class="btn-comic btn-ink" type="button">🔄 Explorar Otra Ruta</button>
+            </div>
+            <span id="copyConfirmMsg" class="copy-confirm hidden">¡Texto copiado al portapapeles!</span>
+          </div>
+
+          <div class="final-radar-col">
+            <h3 class="radar-title">Balance de los 4 KPIs en Tensión</h3>
+            <div id="finalRadarSvg" class="radar-svg-wrap"></div>
+            <div id="finalKpiBars" class="final-kpi-bars"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Insignias Desbloqueadas -->
+      <div class="paper-card final-badges-card">
+        <h3 class="section-heading">🏅 Insignias de Criterio Profesional</h3>
+        <div id="finalBadgesGrid" class="final-badges-grid"></div>
+      </div>
+
+      <!-- Selector rápido para rejugar episodios -->
+      <div id="replayDrawer" class="paper-card replay-card no-print hidden">
+        <h3 class="section-heading">🔄 Rejugar cualquier episodio (probar rutas alternativas)</h3>
+        <p class="card-sub">Explora qué ocurre si cedes a la presión del CEO, envías un aviso evasivo o ignoras la cadena de custodia.</p>
+        <div id="replayEpisodeButtons" class="replay-buttons-grid"></div>
+      </div>
+
+      <!-- Borrador Estructurado para la Bitácora de Dilemas (5%) -->
+      <div class="paper-card bitacora-card">
+        <div class="bitacora-header">
+          <div>
+            <span class="stamp-chip stamp-amber">ENTREGABLE TRANSVERSAL · 5%</span>
+            <h3 class="section-heading">📓 Borrador Estructurado — Bitácora de Dilemas (Módulo 2 FET)</h3>
+          </div>
+          <div class="bitacora-meta">
+            <div><strong>DPO / Estudiante:</strong> <span id="reportPlayerName">—</span></div>
+            <div><strong>Enfoque:</strong> <span id="reportTrack">—</span></div>
+            <div><strong>Fecha de Acta:</strong> <span id="reportDate">—</span></div>
+          </div>
+        </div>
+
+        <p class="bitacora-intro">
+          Este borrador organiza tus decisiones reales durante las 72 horas de crisis en <em>AndinaServ S.A.S.</em> siguiendo exactamente los 4 campos oficiales de la <strong>Bitácora de Dilemas (035)</strong> de la docente Laura Carolina Valero Echeverri. Puedes completar tu reflexión personal y guardarlo en PDF con el botón Imprimir.
+        </p>
+
+        <div id="bitacoraEntriesContainer" class="bitacora-entries"></div>
+
+        <div class="reflection-box">
+          <label for="inputFinalReflection" class="form-label">
+            ✍️ Síntesis de patrón propio (¿Qué principio tendiste a proteger primero bajo presión y qué línea roja no cruzarías el lunes en tu organización?):
+          </label>
+          <textarea id="inputFinalReflection" class="comic-textarea" rows="4" placeholder="Escribe aquí tu síntesis personal antes de imprimir o copiar tu Bitácora de Dilemas..."></textarea>
+        </div>
+
+        <div class="print-footer-sign">
+          <div>
+            <strong>Fundación Escuela Tecnológica de Neiva «Jesús Oviedo Pérez» – FET</strong><br>
+            Módulo 2: Ética, Regulación y Responsabilidad Digital · Docente: Laura Carolina Valero Echeverri
+          </div>
+          <div class="sign-line">Firma del / de la DPO</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODAL: FICHAS LEGALES RÁPIDAS ==================== -->
+  <div id="modalLegal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalLegalTitle">
+    <div class="modal-window paper-card">
+      <div class="modal-head">
+        <div>
+          <span class="stamp-chip stamp-amber">CONSULTA EN VIVO · COLOMBIA</span>
+          <h3 id="modalLegalTitle" class="modal-title">Fichas Rápidas: Qué Obliga vs. Qué Orienta</h3>
+        </div>
+        <button id="btnCloseLegal" class="modal-close" type="button" aria-label="Cerrar fichas legales">✕</button>
+      </div>
+      <div id="legalRefContent" class="modal-body legal-grid"></div>
+      <div class="modal-foot">
+        <small>Nota de vigencia normativa (Bloque 1): Verificar reformas posteriores al cierre del módulo. Ley 2502 de 2025 vigente desde julio de 2026.</small>
+        <button id="btnCloseLegalFoot" class="btn-comic btn-amber" type="button">Volver a la Crisis</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRMAR REINICIO ==================== -->
+  <div id="modalReset" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalResetTitle">
+    <div class="modal-window modal-sm paper-card">
+      <div class="modal-head">
+        <h3 id="modalResetTitle" class="modal-title">¿Reiniciar el Turno 03:00 A.M.?</h3>
+        <button id="btnCloseReset" class="modal-close" type="button" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body">
+        <p>Se borrará tu avance guardado en este navegador (KPIs, decisiones e insignias) y volverás a la portada del despacho.</p>
+      </div>
+      <div class="modal-foot">
+        <button id="btnCancelReset" class="btn-comic btn-ink" type="button">Cancelar</button>
+        <button id="btnConfirmReset" class="btn-comic btn-crimson" type="button">Sí, Reiniciar Partida</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts clásicos autocontenidos (0% fetch local, 0% ES modules) -->
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

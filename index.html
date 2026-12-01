@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FET · 1er_Ciber — Portal de Prototipos de Gamificación HTML5 (Portafolio 3)</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --ink: #16202a;
+      --muted: #52606d;
+      --fet-green: #15803d;
+      --fet-emerald: #10b981;
+      --card-bg: #ffffff;
+      --border: #16202a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 15%, rgba(14, 165, 233, 0.12), transparent 38%),
+        var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    header {
+      background: #0f172a;
+      color: #f8fafc;
+      border-bottom: 4px solid var(--fet-emerald);
+      padding: 18px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand img {
+      height: 46px;
+      width: auto;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 4px 8px;
+    }
+    .brand h1 {
+      font-size: 1.18rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+    .brand p {
+      font-size: 0.85rem;
+      color: #94a3b8;
+    }
+    .header-pill {
+      background: rgba(16, 185, 129, 0.18);
+      border: 1.5px solid var(--fet-emerald);
+      color: #6ee7b7;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.84rem;
+    }
+    main {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 32px 24px 56px;
+    }
+    .intro {
+      background: #ffffff;
+      border: 2.5px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 6px 6px 0 #16202a;
+      padding: 22px 26px;
+      margin-bottom: 30px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .intro h2 {
+      font-size: 1.35rem;
+      margin-bottom: 6px;
+    }
+    .intro p {
+      color: var(--muted);
+      max-width: 780px;
+      font-size: 0.96rem;
+    }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .info-chip {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1.5px solid #34d399;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 3px solid var(--border);
+      border-radius: 20px;
+      box-shadow: 7px 7px 0 var(--border);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .card:hover {
+      transform: translate(-2px, -3px);
+      box-shadow: 10px 10px 0 var(--border);
+    }
+    .card-banner {
+      padding: 20px 20px 16px;
+      border-bottom: 3px solid var(--border);
+      position: relative;
+      min-height: 136px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .theme-m1 {
+      background: linear-gradient(135deg, #0b1635 0%, #1d2d6b 65%, #3b1757 100%);
+      color: #f8fafc;
+    }
+    .theme-m2 {
+      background: linear-gradient(135deg, #1a1d2e 0%, #372536 60%, #7c2d12 100%);
+      color: #fef3c7;
+    }
+    .theme-m4 {
+      background: linear-gradient(135deg, #ecfeff 0%, #fef9c3 60%, #ffedd5 100%);
+      color: #18222f;
+    }
+    .theme-m5 {
+      background: linear-gradient(135deg, #dcfce7 0%, #fef3c7 60%, #e0f2fe 100%);
+      color: #1b3a2f;
+    }
+    .banner-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .mod-tag {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 2px solid currentColor;
+    }
+    .style-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(4px);
+    }
+    .theme-m4 .style-tag, .theme-m5 .style-tag {
+      background: rgba(24, 34, 47, 0.08);
+    }
+    .card-banner h3 {
+      font-size: 1.2rem;
+      font-weight: 900;
+      line-height: 1.25;
+    }
+    .card-body {
+      padding: 18px 20px 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .meta {
+      font-size: 0.84rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .desc {
+      font-size: 0.91rem;
+      color: #334155;
+    }
+    .features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.84rem;
+      color: #1e293b;
+      margin-top: 2px;
+    }
+    .features li::before {
+      content: "✦ ";
+      color: var(--fet-green);
+      font-weight: 900;
+    }
+    .card-footer {
+      padding: 0 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .btn-launch {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 0.95rem;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 2.5px solid var(--border);
+      box-shadow: 3px 3px 0 var(--border);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .btn-launch:hover {
+      transform: translate(-1px, -2px);
+      box-shadow: 5px 5px 0 var(--border);
+    }
+    .btn-m1 { background: #00e5ff; color: #0b1635; }
+    .btn-m2 { background: #f59e0b; color: #1a1d2e; }
+    .btn-m4 { background: #0ea5a4; color: #ffffff; }
+    .btn-m5 { background: #15803d; color: #ffffff; }
+    .folder-note {
+      font-family: Consolas, "JetBrains Mono", monospace;
+      font-size: 0.73rem;
+      color: var(--muted);
+      text-align: center;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.84rem;
+      padding: 18px 24px 36px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="assets/logo_fet.png" alt="Logo FET" />
+      <div>
+        <h1>Fundación Escuela Tecnológica de Neiva · FET</h1>
+        <p>Especialización en Ciberseguridad (SNIES 119676) · Bloque 1er_Ciber</p>
+      </div>
+    </div>
+    <span class="header-pill">Portafolio 3 · 4 Simuladores HTML5 Independientes</span>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div>
+        <h2>Prototipos Funcionales de Gamificación HTML5 (Sin SCORM / Sin Backend)</h2>
+        <p>
+          Cada prototipo vive en su propia carpeta autónoma (con su propio <code>index.html</code>, estilos, datos curriculares reales, motor JS, avatares caricaturescos SVG y reporte imprimible), listo para probarse por separado o entregarse a cada docente.
+        </p>
+        <div class="badge-row">
+          <span class="info-chip">100% Jugables Offline (file://)</span>
+          <span class="info-chip">4 Estéticas Caricaturescas Distintas</span>
+          <span class="info-chip">Persistencia localStorage</span>
+          <span class="info-chip">Acta/Bitácora Imprimible para Q10</span>
+          <span class="info-chip">Puente window.FETGameBridge listo para SCORM futuro</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <!-- M1 -->
+      <article class="card">
+        <div class="card-banner theme-m1">
+          <div class="banner-top">
+            <span class="mod-tag">Módulo 1 · M1-A</span>
+            <span class="style-tag">Cómic Cyber-Pop</span>
+          </div>
+          <h3>SOC-IA: Sala de Crisis — Las Tres Caras de la Convergencia</h3>
+        </div>
+        <div class="card-body">
+          <p class="meta">Fundamentos de IA y Ciberseguridad · Docente: William Alberto Suaza Losada</p>
+          <p class="desc">Simulador táctico con 6 personajes cómic SVG sobre casos reales colombianos (Clínica de Neiva, Banco de Bogotá y Univ. de Bucaramanga).</p>
+          <ul class="features">
+            <li>Misión 1: Consola de 45 logs HTTP reales con inyección en User-Agent</li>
+            <li>Misión 2: Calibrador matemático UEBA en vivo (NormalDist + matriz 2×2)</li>
+            <li>Misión 3: Llamada deepfake de voz con espectro animado y protocolo OOB</li>
+            <li>Misión 4: Linterna Rayos X sobre PDF + Regla de Dos + Red Teaming</li>
+          </ul>
+        </div>
+        <div class="card-footer">
+          <a class="btn-launch btn-m1" href="M1_Fundamentos_IA_Ciberseguridad/index.html" target="_blank">Abrir Prototipo Módulo 1 ↗</a>
+          <span class="folder-note">M1_Fundamentos_IA_Ciberseguridad/index.html</span>
+        </div>
+      </article>
+
+      <!-- M2 -->
+      <article class="card">
+        <div class="card-banner theme-m2">
+          <div class="banner-top">
+            <span class="mod-tag">Módulo 2 · M2-A</span>
+            <span class="style-tag">Novela Gráfica Editorial</span>
+          </div>
+          <h3>03:00 A.M. — Crisis Digital: Protocolo bajo Presión</h3>
+        </div>
+        <div class="card-body">
+          <p class="meta">Ética, Regulación y Responsabilidad Digital · Docente: Laura Carolina Valero Echeverri</p>
+          <p class="desc">Novela gráfica de oficina nocturna estilo Ace Attorney / Papers Please con 0% solapamiento frente a los 6 SCORM existentes del módulo.</p>
+          <ul class="features">
+            <li>Ep. 1: Auditoría de correo informal de pentest y Ley 1273 art. 269A</li>
+            <li>Ep. 2: Escáner contractual cloud + negociación bajo presión del CEO (15 días SIC)</li>
+            <li>Ep. 3: Reconstrucción de aviso honesto vs. evasivo a titulares</li>
+            <li>Ep. 4: Crisis de voz clonada y doxing (Ley 2502/2025 y SU-420/2019)</li>
+          </ul>
+        </div>
+        <div class="card-footer">
+          <a class="btn-launch btn-m2" href="M2_Etica_Regulacion_Responsabilidad_Digital/index.html" target="_blank">Abrir Prototipo Módulo 2 ↗</a>
+          <span class="folder-note">M2_Etica_Regulacion_Responsabilidad_Digital/index.html</span>
+        </div>
+      </article>
+
+      <!-- M4 -->
+      <article class="card">
+        <div class="card-banner theme-m4">
+          <div class="banner-top">
+            <span class="mod-tag">Módulo 4 · M4-A</span>
+            <span class="style-tag">Lab Científico Pop Claro</span>
+          </div>
+          <h3>ML Pipeline Lab: El Simulador del Ciclo Analítico Reproducible</h3>
+        </div>
+        <div class="card-body">
+          <p class="meta">Análisis de Datos y Machine Learning · Docente: Jhon Gerardo Vera Feria</p>
+          <p class="desc">Laboratorio interactivo ilustrado junto a la Dra. Ada Datos y su Mini-Bot ML sobre los datasets y casos reales del docente.</p>
+          <ul class="features">
+            <li>Misión 1: Boxplot/Serie VPN 12 ventanas + Falacia del Denominador</li>
+            <li>Misión 2: Constructor anti-fuga UCI Spambase (GroupShuffleSplit) + Binomial</li>
+            <li>Misión 3: Calibrador 200 Tickets (sesgo Chat vs. Correo) + Canvas K-Means/DBSCAN</li>
+            <li>Misión 4: Guardia MLOps de 4 meses contra Data/Concept Drift (PSI/KS)</li>
+          </ul>
+        </div>
+        <div class="card-footer">
+          <a class="btn-launch btn-m4" href="M4_Analisis_Datos_Machine_Learning/index.html" target="_blank">Abrir Prototipo Módulo 4 ↗</a>
+          <span class="folder-note">M4_Analisis_Datos_Machine_Learning/index.html</span>
+        </div>
+      </article>
+
+      <!-- M5 -->
+      <article class="card">
+        <div class="card-banner theme-m5">
+          <div class="banner-top">
+            <span class="mod-tag">Módulo 5 · M5-A</span>
+            <span class="style-tag">Juego de Mesa / Tycoon</span>
+          </div>
+          <h3>CIBERCOMANDO M5: Director de Proyecto en 6 Meses</h3>
+        </div>
+        <div class="card-body">
+          <p class="meta">Liderazgo y Gestión de Proyectos Tecnológicos · Docente: Diego Fernando Vargas Ramírez</p>
+          <p class="desc">Simulador gerencial por turnos ($128,57 M COP) con HUD vivo de 6 KPIs, avatares reactivos del equipo y Modo Desafío SOC 4 Clínicas.</p>
+          <ul class="features">
+            <li>Mes 1–2: Configurador de enfoque + negociación cambio de matrícula ($14,28 M)</li>
+            <li>Mes 3–4: Sliders de carga/RACI + Matriz de riesgos 5×5 (R1–R8 y bloqueo R4)</li>
+            <li>Mes 5–6: Feedback SBI, semáforo real (doc. 70% ROJO) y Comité Go/No-Go</li>
+            <li>Desafío Express: Caso oficial B3 SOC Aumentado en Red de 4 Clínicas</li>
+          </ul>
+        </div>
+        <div class="card-footer">
+          <a class="btn-launch btn-m5" href="M5_Liderazgo_Gestion_Proyectos_Tech/index.html" target="_blank">Abrir Prototipo Módulo 5 ↗</a>
+          <span class="folder-note">M5_Liderazgo_Gestion_Proyectos_Tech/index.html</span>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    Prototipos generados a partir del análisis curricular en <code>1er_Ciber/_analisis_md/</code> · Listos para revisión visual, pedagógica y funcional.
+  </footer>
+</body>
+</html>
